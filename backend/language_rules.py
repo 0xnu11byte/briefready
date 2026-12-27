@@ -4,7 +4,7 @@ import re
 from schemas import CandidateDecision
 
 LOCAL = re.compile(
-    r"[\u0900-\u097f]|\b(chahiye|chahie|cha[h]?iye|karna|karo|kardo|kar do|nahi|nahin|nhi|mat|bhi|hume|hame|humko|chahiy[e]n|mujhe|hamari|jaldi|shayd|shayad|baad mein|denge|dunga|dungi|paanch|panch|teen|wali|banao|banana|rakho|ka|ki|ke|hai|wala|jodo|jod do|kijiye)\b",
+    r"[\u0900-\u097f]|\b(hum|ham|aap|bhejenge|chahiye|chahie|cha[h]?iye|karna|karo|kardo|kar do|nahi|nahin|nhi|mat|bhi|hume|hame|humko|chahiy[e]n|mujhe|hamari|jaldi|shayd|shayad|baad mein|denge|dunga|dungi|paanch|panch|teen|wali|banao|banana|rakho|ka|ki|ke|hai|wala|jodo|jod do|kijiye)\b",
     re.I,
 )
 NEG = re.compile(
@@ -16,6 +16,7 @@ MAYBE = re.compile(
     re.I,
 )
 FEATURES = [
+    (r"(?:stock|inventory) tracking|स्टॉक ट्रैकिंग", "Stock tracking"),
     (r"admin panel|एडमिन पैनल", "Admin panel"),
     (r"shopping cart|शॉपिंग कार्ट", "Shopping cart"),
     (r"contact form|संपर्क फॉर्म|कॉन्टैक्ट फॉर्म", "Contact form"),
@@ -123,6 +124,50 @@ def gloss(raw):
     return s
 
 
+# Match a whole commitment, so "photos hum denge" cannot be inferred
+# from "photos hum denge if approved" or from the subject of another task.
+_PHOTO = r"(?:photos?|images?|pictures?|pics?|tasveere?in|फोटो(?:ज़|ज)?|फ़ोटो|तस्वीरें|तस्वीर)"
+_COPY = r"(?:content|text|copy|कंटेंट|सामग्री)"
+_ASSET = rf"(?:{_PHOTO}|{_COPY})"
+_ASSETS = rf"(?:final )?{_ASSET}(?: (?:aur|and|और) {_ASSET})?"
+_CLIENT = r"(?:hum|ham|mai|main|हम|मैं)"
+_SEND = r"(?:(?:share|provide|send|शेयर) (?:kar |कर )?)?(?:de denge|denge|dunga|dungi|bhejenge|bhej dunga|bhej dungi|bhej denge|देंगे|दे देंगे|दूँगा|दूंगा|दूँगी|दूंगी|भेजेंगे|भेज देंगे)"
+_SUPPLIER = r"(?:aap|tum|आप|तुम)"
+_REQUEST = r"(?:(?:provide|share|source|शेयर) (?:karo|karna|kijiye|करें|करना)|dena|dijiye|de do|दें|दीजिए|देना)"
+
+
+def _owners(raw):
+    phrase = " ".join(raw.casefold().rstrip(".।!").split())
+    if re.fullmatch(rf"(?:{_ASSETS} {_CLIENT}|{_CLIENT} {_ASSETS}) {_SEND}", phrase):
+        actor = "Client"
+    elif re.fullmatch(rf"(?:{_ASSETS} {_SUPPLIER}|{_SUPPLIER} {_ASSETS}) {_REQUEST}", phrase):
+        actor = "Developer"
+    else:
+        return []
+    return [
+        CandidateDecision(
+            category=f"content_{kind}_owner",
+            title=kind.capitalize() + " content owner",
+            summary=f"{actor} will provide the {noun}",
+            proposed_status="Confirmed", evidence_quote=raw,
+            origin="rules", is_concrete=True,
+        )
+        for pattern, kind, noun in [(_PHOTO, "photo", "photos"), (_COPY, "text", "text")]
+        if re.search(rf"(?<!\w){pattern}(?!\w)", phrase)
+    ]
+
+
+def _phrases(chunks, local):
+    for chunk in chunks:
+        for sentence in re.split(r"(?<=[।!?;])\s*|(?<=\.)(?!\d)\s*|\n+", chunk):
+            # Keep the condition in the evidence on either side of a comma.
+            if (local and "," in sentence and MAYBE.search(sentence)
+                    and re.search(_ASSET, sentence, re.I)):
+                yield sentence
+            else:
+                yield from re.split(r"(?<!\d),|,(?!\d)", sentence)
+
+
 def extract(text, project_type, include_missing_defaults, engine):
     local = bool(
         LOCAL.search(text) or re.search(r"\b(?:hazar|hazaar|lakh|lac)\b", text, re.I)
@@ -162,13 +207,7 @@ def extract(text, project_type, include_missing_defaults, engine):
         and not MAYBE.search(chunk)
         and re.search(r"\b(add|need|want|include|build|require)\b", chunk, re.I)
     ]
-    for phrase in (
-        piece
-        for chunk in chunks
-        for piece in re.split(
-            r"(?<=[।!?;])\s*|(?<=\.)(?!\d)\s*|\n+|(?<!\d),|,(?!\d)", chunk
-        )
-    ):
+    for phrase in _phrases(chunks, local):
         raw = phrase.strip()
         if not raw or len(raw) > 600:
             continue
@@ -178,11 +217,20 @@ def extract(text, project_type, include_missing_defaults, engine):
             MAYBE.search(raw) or re.search(r"लगभग|करीब|lagbhag|kareeb", raw, re.I)
         )
         if local:
+            # Keep shared subjects intact, including "photos aur content hum denge".
+            owners = _owners(raw)
+            if owners:
+                result.extend(owners)
+                continue
             parts = re.split(r"\s+(?:और|लेकिन|aur|lekin|but)\s+", raw, flags=re.I)
             for part in parts:
                 if not part:
                     continue
-                s = gloss(part)
+                owners = _owners(part)
+                if owners and not uncertain:
+                    result.extend(owners)
+                    continue
+                s = re.sub(r"फ़?ोटो(?:ज़|ज)?|तस्वीरें|तस्वीर", "photos", gloss(part))
                 if len(s) > 580:
                     continue
                 negative = bool(NEG.search(part))

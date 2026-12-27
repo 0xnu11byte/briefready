@@ -228,10 +228,10 @@ Local release checks used synthetic requests and a mock provider for AI tests. S
 
 | Check | Command in the relevant folder | Result |
 | --- | --- | --- |
-| Backend | `python -m pytest -q` in the backend environment | 83 passed |
-| Frontend | `npm test` | 29 passed |
+| Backend | `python -m pytest -q` in the backend environment | 107 passed |
+| Frontend | `npm test` | 30 passed |
 | TypeScript and production build | `npm run typecheck` then `npm run build` | Passed |
-| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 31 passed, one desktop keyboard check skipped on mobile |
+| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 33 passed, one desktop keyboard check skipped on mobile |
 
 ## Evaluation
 
@@ -255,9 +255,15 @@ Current result on the **development set** (12 synthetic requests, 117 labelled d
 | Reply reconciliation accuracy | 100% | above 90% |
 | Median analysis time | 0.01 s | below 10 s |
 
-**Please read these numbers with care.** The cases are synthetic, written by the team, labelled by one person, and they are the *development* split: some rules were improved while these cases were being written. They show that the pipeline and the metrics work. They are **not** evidence of real-world accuracy. Independent evaluation and a first-time user study are still needed.
+**Please read these numbers with care.** The cases are synthetic, written by the team, labelled by one person, and they are the *development* split: some rules were improved while these cases were being written. They show that the pipeline and the metrics work. They are **not** evidence of real-world accuracy. The team reports that independent user testing is complete. Feedback analysis is pending. User feedback is separate from these automated checks.
 
 ---
+
+## Round 3 follow-up
+
+Try **Photos hum denge** in a website request. In Review, search for **hum denge** to check the original words. A firm promise settles who supplies the photos. A conditional promise like **Agar time mila, photos hum denge** stays open. If the next reply asks **Photos aap source karo**, review the extra work before accepting it.
+
+[Round 3 demo, test evidence, contributions and roadmap](ROUND3.md)
 
 ## Developer reference
 

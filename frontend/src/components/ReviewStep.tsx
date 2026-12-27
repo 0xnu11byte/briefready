@@ -71,7 +71,24 @@ export function ReviewStep({
   const [draftError, setDraftError] = useState<string | null>(null);
 
   const [filter,setFilter] = useState("All");
-  const visible=decisions.filter(d=>filter==="All" || (filter==="Needs answers")===(d.status==="Unclear"||d.status==="Missing"));
+  const [query, setQuery] = useState("");
+  const open = (d: Decision) => d.status === "Unclear" || d.status === "Missing";
+  const blockers = decisions.filter(d => open(d) && d.is_critical_blocker);
+  const visible = decisions.filter(d => {
+    const matches = filter === "All" || (filter === "Priority" ? blockers.includes(d)
+      : filter === "Needs answers" ? open(d) : !open(d));
+    return matches && [d.title, d.summary, d.evidence_quote].some(value =>
+      value.toLowerCase().includes(query.trim().toLowerCase()));
+  });
+  function reveal(id: string) {
+    if (editingId) return;
+    if (!visible.some(d => d.id === id)) {
+      setFilter("All");
+      setQuery("");
+    }
+    onSelectDecision(id);
+    requestAnimationFrame(() => document.getElementById("decision-" + id)?.focus());
+  }
   const hasMaskDiff = rawText.trim() !== maskedText.trim();
 
   const counts = {
@@ -208,6 +225,16 @@ export function ReviewStep({
           </button>
         </div>
 
+        {blockers.length > 0 && (
+          <button type="button" disabled={!!editingId} className="mt-4 text-sm font-bold underline underline-offset-4"
+            onClick={() => {
+              setQuery("");
+              setFilter("Priority");
+              document.getElementById("review-list")?.focus();
+            }}>
+            Start with {blockers.length} priority {blockers.length === 1 ? "decision" : "decisions"}
+          </button>
+        )}
         {/* Summary pills */}
         <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full border border-emerald-300 bg-white/80 px-2.5 py-1 text-emerald-900">
@@ -277,7 +304,7 @@ export function ReviewStep({
               text={viewMode === "local_raw" ? rawText : maskedText}
               decisions={decisions}
               selectedDecisionId={selectedDecisionId}
-              onSelectDecision={(id)=>{if(!visible.some(d=>d.id===id)) setFilter("All");onSelectDecision(id)}}
+              onSelectDecision={reveal}
               sourceFilter="initial"
             />
 
@@ -290,7 +317,7 @@ export function ReviewStep({
                   text={replyText}
                   decisions={decisions}
                   selectedDecisionId={selectedDecisionId}
-                  onSelectDecision={(id)=>{if(!visible.some(d=>d.id===id)) setFilter("All");onSelectDecision(id)}}
+                  onSelectDecision={reveal}
                   sourceFilter="reply"
                 />
               </div>
@@ -348,7 +375,7 @@ export function ReviewStep({
           <div className="overflow-hidden rounded-2xl border border-paper-300 bg-white shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-paper-200 px-5 py-4">
               <div>
-                <h3 className="font-display text-lg font-bold text-ink-900">
+                <h3 id="review-list" tabIndex={-1} className="scroll-mt-32 font-display text-lg font-bold text-ink-900">
                   Decision review
                 </h3>
                 <p className="text-xs text-ink-500">
@@ -362,9 +389,17 @@ export function ReviewStep({
             </div>
 
             <div role="group" aria-label="Filter decisions" className="filters">
-              {["All","Needs answers","Settled"].map((label,i)=><button key={label} aria-pressed={filter===label} disabled={!!editingId} onClick={()=>setFilter(label)}>{label} · {[decisions.length,counts.unclear+counts.missing,counts.confirmed+counts.exclusions][i]}</button>)}
+              {["All","Needs answers","Settled","Priority"].map((label,i)=><button key={label} aria-pressed={filter===label} disabled={!!editingId} onClick={()=>{setFilter(label);setQuery("");}}>{label} · {[decisions.length,counts.unclear+counts.missing,counts.confirmed+counts.exclusions,blockers.length][i]}</button>)}
             </div>
-            {!visible.length&&<p role="status" className="p-6 text-sm">No decisions here. Choose All to see the full review.</p>}
+            <div className="flex items-center gap-3 px-4 py-3">
+              <input type="search" aria-label="Search decisions and quotes" disabled={!!editingId}
+                value={query} onChange={event => setQuery(event.target.value)}
+                placeholder="Search decisions or client words"
+                className="min-w-0 flex-1 rounded-lg border border-paper-300 bg-white px-3 py-2 text-sm text-ink-900" />
+              <span role="status" className="text-xs text-ink-700">{visible.length} of {decisions.length}</span>
+            </div>
+            {!visible.length && <p className="px-5 pb-4 text-sm text-ink-700">No matches. <button type="button"
+              className="underline" onClick={() => { setFilter("All"); setQuery(""); }}>Show all decisions</button></p>}
             <div className="overflow-x-auto">
               <table className="decisions w-full min-w-[600px] border-collapse text-left text-sm">
                 <thead className="bg-paper-100/80 text-xs font-semibold uppercase tracking-wide text-ink-500">
@@ -383,6 +418,8 @@ export function ReviewStep({
                     return (
                       <tr
                         key={d.id}
+                        id={"decision-" + d.id}
+                        tabIndex={-1}
                         onClick={() => !isEditing && onSelectDecision(d.id)}
                         className={`align-top transition ${
                           isSelected

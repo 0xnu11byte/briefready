@@ -40,3 +40,24 @@ test("Hindi request, Hinglish correction, selective approval and deferred work",
   expect(labels).toMatch(/Dashboard/);
   expect(labels).not.toMatch(/Stripe|Three pages/);
 });
+
+test("find a Hinglish quote, review priorities and recover from empty search", async ({page}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator("#raw-client-message").fill(
+    "Bakery website chahiye. Photos hum denge. Need a way to book tables. No online payments."
+  );
+  await page.getByRole("button", {name: "Check privacy"}).click();
+  await page.getByRole("button", {name: "Analyse Request"}).click();
+  await page.getByRole("button", {name: /Start with .* priority/}).click();
+  await expect(page.locator("#review-list")).toBeFocused();
+  await page.getByRole("button", {name: /^All ·/}).click();
+  const search = page.getByRole("searchbox", {name: "Search decisions and quotes"});
+  await search.fill("hum denge");
+  const table = page.locator("table.decisions");
+  await expect(table).toContainText("Client will provide the photos");
+  await expect(table.locator("tbody tr")).toHaveCount(1);
+  await search.fill("zzz");
+  await page.getByRole("button", {name: "Show all decisions"}).click();
+  await expect(table).toContainText("Online payments");
+});
