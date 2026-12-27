@@ -16,6 +16,7 @@ import { BriefStep } from "@/components/BriefStep";
 import { Aura } from "@/components/Aura";
 import { useAuroraSound } from "@/lib/auroraSound";
 import { Sky } from "@/components/Sky";
+import { StoryFilm } from "@/components/StoryFilm";
 import { Coffee, ShieldCheck, Languages } from "lucide-react";
 import { Header } from "@/components/Header";
 import { MaskStep } from "@/components/MaskStep";
@@ -602,6 +603,7 @@ export default function BriefReadyPage() {
                 Turn a client message into a project brief, checklist and
                 questions.
               </p>
+              <StoryFilm trySample={rawText.trim() || brief ? undefined : () => { if (handleLoadSample()) setTour(true); }} />
             </div>
           ) : (
             <Journey
