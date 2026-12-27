@@ -28,3 +28,5 @@ backend/eval/results*.json
 
 # Round 1 deck (kept out of the public repository)
 *.pptx
+
+*.sqlite3*

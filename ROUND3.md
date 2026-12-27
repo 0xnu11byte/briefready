@@ -1,3 +1,5 @@
+> Historical build notes. See [BriefReady 2.0](STUDIO.md) for the current workflow, storage policy and deployment instructions.
+
 # BriefReady · Review a change before agreeing to it
 
 A café owner asks for five pages and rules out online payments. Later they ask for three pages, Stripe and an admin dashboard. What should the freelancer actually build?

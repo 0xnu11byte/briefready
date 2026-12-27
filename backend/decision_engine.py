@@ -94,6 +94,10 @@ def merge_verified_decisions(
         merged[_key(d)] = d
 
     for d in llm_decisions:
+        # An exact quote proves provenance, not entailment. New AI-only facts
+        # need a person to confirm the interpretation in Review.
+        if d.status in ("Confirmed", "Confirmed exclusion"):
+            d = d.model_copy(update={"status":"Unclear", "verification_note":"AI suggestion. Check the quote and confirm with a note."})
         k = _key(d)
         if k not in merged:
             merged[k] = d
@@ -108,14 +112,7 @@ def merge_verified_decisions(
                         "is_critical_blocker": existing.is_critical_blocker or d.is_critical_blocker,
                     }
                 )
-            elif existing.status == "Unclear" and d.status == "Confirmed exclusion":
-                merged[k] = d.model_copy(
-                    update={
-                        "id": existing.id,
-                        "origin": "hybrid",
-                        "is_critical_blocker": existing.is_critical_blocker or d.is_critical_blocker,
-                    }
-                )
+            # A suggestion cannot resolve a conflict without human review.
 
     ordered = sorted(
         merged.values(),

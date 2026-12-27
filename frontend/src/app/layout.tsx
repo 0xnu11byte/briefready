@@ -5,6 +5,8 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "./night.css";
 
 export const metadata: Metadata = {
   title: "BriefReady: turn incomplete client requests into clear, editable briefs",

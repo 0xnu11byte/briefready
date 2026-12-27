@@ -249,6 +249,10 @@ def _extract_page_count(text: str) -> CandidateDecision | None:
             is_concrete=True,
         )
 
+    landing = re.search(r"\b(?:a|one|single) landing page\b", text, re.I)
+    if landing and not re.search(r"\b(?:and|plus|other|additional|more)\b", find_enclosing_sentence(text,landing[0]), re.I):
+        return CandidateDecision(category="page_count",title="Page count",summary="One page",
+           proposed_status="Confirmed",evidence_quote=landing[0],is_concrete=True)
     # Ambiguous page count
     vague_match = re.search(r"\b(?:a few|several|multiple|some)\s+pages\b", text, re.IGNORECASE)
     if vague_match:
@@ -664,6 +668,10 @@ def _extract_launch_deadline(text: str) -> CandidateDecision | None:
             origin="rules",
             is_critical_blocker=True,
         )
+
+    rush=re.search(r"\bno rush(?: on timing)?\b",text,re.I)
+    if rush:
+        return CandidateDecision(category="launch_deadline",title="Launch date",summary="Flexible timing, exact date pending",proposed_status="Unclear",evidence_quote=rush[0])
 
     return None
 

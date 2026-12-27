@@ -1,6 +1,6 @@
 {
   "name": "briefready-frontend",
-  "version": "1.1.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -14,14 +14,18 @@
     "@fontsource-variable/inter": "^5.3.2",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource/instrument-serif": "^6.0.0",
+    "docx": "^9.21.0",
     "lucide-react": "^0.460.0",
     "next": "^15.5.31",
+    "pdfmake": "^0.2.20",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "@types/node": "^22.10.2",
+    "@types/pdfmake": "^0.2.13",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.4.20",
@@ -32,5 +36,10 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "8.5.35"
+    }
   }
 }

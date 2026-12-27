@@ -1,3 +1,5 @@
+> Historical build notes. See [BriefReady 2.0](STUDIO.md) for the current workflow, storage policy and deployment instructions.
+
 # BriefReady review and handoff
 
 The starting point was the team's supplied briefready-main archive. The existing Next.js app already masked contact details, showed citations, supported manual overrides and exported Markdown. FastAPI already combined rules with optional AI proposals, verified quotes, ranked questions and reconciled replies. Keep those contributions separate from the changes below.

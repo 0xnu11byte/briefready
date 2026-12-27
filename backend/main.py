@@ -26,6 +26,7 @@ from llm_client import (
     is_llm_configured,
     propose_candidates_with_llm,
 )
+from reviews import router as reviews_router
 from reply_diff import build_reconcile_outputs, reconcile_reply
 from rule_engine import extract_candidates
 from schemas import (
@@ -37,14 +38,14 @@ from schemas import (
     ReconcileRequest,
     ReconcileResponse,
 )
-from scope_agent import PlanRequest, make_plan
+from scope_agent import GuideRequest, PlanRequest, make_plan, recommend
 from verification_gate import verify_candidates
 
 load_dotenv()
 
 logger = logging.getLogger("briefready")
 
-APP_VERSION = "1.1.0"
+APP_VERSION = "2.0.0"
 # Literal code: the constant name differs between Starlette versions.
 HTTP_413 = 413
 
@@ -63,6 +64,8 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+app.include_router(reviews_router)
 
 app.add_middleware(
     CORSMiddleware,
@@ -319,3 +322,8 @@ async def recompute_outputs(payload: RecomputeRequest) -> RecomputeResponse:
 @app.post("/api/plan", tags=["Scoping"])
 async def plan_follow_up(payload: PlanRequest):
     return await make_plan(payload)
+
+
+@app.post("/api/guide", tags=["Scoping"])
+async def suggest_action(payload: GuideRequest):
+    return await recommend(payload)

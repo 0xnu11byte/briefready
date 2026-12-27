@@ -44,6 +44,16 @@ NUMS = [
     "आठ|aath",
     "नौ|nau",
     "दस|das",
+    "ग्यारह|gyarah",
+    "बारह|barah",
+    "तेरह|terah",
+    "चौदह|chaudah",
+    "पंद्रह|pandrah",
+    "सोलह|solah",
+    "सत्रह|satrah",
+    "अठारह|atharah",
+    "उन्नीस|unnis",
+    "बीस|bees",
 ]
 MONTHS = (
     "जनवरी फरवरी मार्च अप्रैल मई जून जुलाई अगस्त सितंबर अक्टूबर नवंबर दिसंबर".split()
@@ -56,6 +66,20 @@ def gloss(raw):
     for n, token in enumerate(NUMS, 1):
         s = re.sub(r"(?<!\w)(?:" + token + r")(?=[ -]*(?:पेज|पृष्ठ|pages?))", str(n), s)
     s = re.sub(r"(\d+)[ -]*(?:पेजों?|पेज|पृष्ठों?|पृष्ठ|pages?\b)", r"\1 pages", s)
+
+    # Preserve the amount without assuming INR if no currency was stated.
+    def scale(m):
+        from decimal import Decimal
+
+        value = Decimal(m[1]) * (100000 if m[2].startswith(("l", "ल")) else 1000)
+        return str(int(value))
+
+    s = re.sub(
+        r"(?<![\d.])(\d{1,8}(?:\.\d{1,2})?)\s*(हज़ार|हजार|लाख|hazar|hazaar|lakh|lac)(?!\w)",
+        scale,
+        s,
+    )
+    s = re.sub(r"(बजट|budget)\s*(?:hai|है|is|का|of|:)?\s*(?=\d)", "budget is ", s)
     for h, e in zip(MONTHS, EN_MONTHS):
         s = s.replace(h, e)
     for h, e in [
@@ -65,6 +89,7 @@ def gloss(raw):
         ("मॉडर्न", "modern"),
         ("आधुनिक", "modern"),
         ("बुकिंग", "booking"),
+        ("ब्लॉग", "blog"),
         ("फॉर्म", "form"),
         ("टेबल", "table"),
         ("जल्दी", "soon"),
@@ -99,13 +124,56 @@ def gloss(raw):
 
 
 def extract(text, project_type, include_missing_defaults, engine):
-    local = bool(LOCAL.search(text))
-    result = [] if local else engine(text, project_type, False)
-    for phrase in re.split(r"(?<=[।.!?;])\s*|\n+|(?<!\d),|,(?!\d)", text):
+    local = bool(
+        LOCAL.search(text) or re.search(r"\b(?:hazar|hazaar|lakh|lac)\b", text, re.I)
+    )
+    # Split opposing commitments before matching feature names or negations.
+    split = r"\s+(?:but|however|lekin|लेकिन)\s+|\s+(?:and|aur|और)\s+(?=(?:no\b|without\b|remove\b|exclude\b|don't\b|add\b|include\b|मत ))"
+    split += r"|(?<=chahiye)\s+aur\s+|(?<=चाहिए)\s+और\s+"
+    chunks = re.split(split, text, flags=re.I)
+    # Split complete English statements so an earlier match cannot hide an
+    # incompatible later price, exclusion or deadline. Keep the original slices.
+    if not local:
+        chunks = [
+            sentence
+            for chunk in chunks
+            for sentence in re.split(r"(?<=[.!?;])\s+|\n+", chunk)
+            if sentence.strip()
+        ]
+
+    result = (
+        []
+        if local
+        else [
+            item
+            for chunk in chunks
+            if len(chunk) <= 600
+            for item in engine(chunk, project_type, False)
+        ]
+    )
+    # A request verb can govern a comma-separated list. Keep the whole list
+    # as evidence only when no item changes polarity.
+    lists = [
+        chunk
+        for chunk in chunks
+        if "," in chunk
+        and len(chunk) <= 600
+        and not NEG.search(chunk)
+        and not MAYBE.search(chunk)
+        and re.search(r"\b(add|need|want|include|build|require)\b", chunk, re.I)
+    ]
+    for phrase in (
+        piece
+        for chunk in chunks
+        for piece in re.split(
+            r"(?<=[।!?;])\s*|(?<=\.)(?!\d)\s*|\n+|(?<!\d),|,(?!\d)", chunk
+        )
+    ):
         raw = phrase.strip()
         if not raw or len(raw) > 600:
             continue
         neg = bool(NEG.search(raw))
+        list_quote = next((line for line in lists if raw in line), None)
         uncertain = bool(
             MAYBE.search(raw) or re.search(r"लगभग|करीब|lagbhag|kareeb", raw, re.I)
         )
@@ -129,6 +197,7 @@ def extract(text, project_type, include_missing_defaults, engine):
                             "online_payments",
                             "booking_method",
                             "menu_capability",
+                            "future_optional",
                             "core_capabilities",
                         }
                     ):
@@ -159,6 +228,7 @@ def extract(text, project_type, include_missing_defaults, engine):
                 or mixed
                 or not (
                     neg
+                    or list_quote
                     or re.search(
                         r"\b(add|need|want|include|build|implement|require|provide|with|enable|chahiye|karo|jodo|chahie|banao)\b|चाहिए|जोड़|बना|रख",
                         raw,
@@ -184,10 +254,52 @@ def extract(text, project_type, include_missing_defaults, engine):
                         else ("Excluded: " if neg else "") + title
                     ),
                     proposed_status=status,
-                    evidence_quote=raw,
+                    evidence_quote=list_quote or raw,
                     is_concrete=not tentative,
                 )
             )
+    from rule_engine import _NUMBER_ALT, _parse_page_number
+
+    normal = gloss(text) if local else text
+    totals = {
+        _parse_page_number(n)
+        for n in re.findall(rf"\b({_NUMBER_ALT})[ -]+pages?\b", normal, re.I)
+    }
+    # Repeated totals in a single clause are separate claims too.
+    for kind, title, pattern in [
+        ("budget", "Budget", r"(?:budget\s+(?:is|of)\s+|[₹$£€]\s*)\d[\d,.]*\d"),
+        (
+            "revisions",
+            "Revision rounds",
+            rf"\b(?:{_NUMBER_ALT})\s+(?:revisions?|rounds? of revisions?)\b",
+        ),
+    ]:
+        claims = set(re.findall(pattern, normal.lower()))
+        if len(claims) > 1:
+            result = [c for c in result if c.category != kind]
+            result.append(
+                CandidateDecision(
+                    category=kind,
+                    title=title,
+                    summary=title
+                    + " has conflicting statements. Confirm the final value.",
+                    evidence_quote=text.strip()[:600],
+                    proposed_status="Unclear",
+                    is_critical_blocker=True,
+                )
+            )
+    if len(totals - {None}) > 1:
+        result = [item for item in result if item.category != "page_count"]
+        result.append(
+            CandidateDecision(
+                category="page_count",
+                title="Page count",
+                summary="Page count has conflicting statements. Confirm the final total.",
+                evidence_quote=text.strip()[:600],
+                proposed_status="Unclear",
+                is_critical_blocker=True,
+            )
+        )
     # Collapse duplicate mentions within one message conservatively.
     # Two incompatible mentions in one turn must not become a confirmed fact.
     grouped = {}
@@ -201,10 +313,25 @@ def extract(text, project_type, include_missing_defaults, engine):
             ),
         )
         prior = grouped.get(key)
+        if (
+            prior
+            and c.category == "booking_method"
+            and "method undecided" in (prior.summary + " " + c.summary)
+        ):
+            # A general mention of bookings does not contradict a specific method.
+            if c.proposed_status == "Confirmed" and "method undecided" in prior.summary:
+                grouped[key] = c
+                continue
+            if prior.proposed_status == "Confirmed" and "method undecided" in c.summary:
+                continue
         if prior and (
-            prior.proposed_status != c.proposed_status or prior.summary != c.summary
+            prior.proposed_status != c.proposed_status
+            or prior.summary.lower() != c.summary.lower()
         ):
             prior.proposed_status = "Unclear"
+            prior.is_critical_blocker = True
+            if len(text) <= 600:
+                prior.evidence_quote = text
             prior.summary = (
                 prior.title + " has conflicting statements. Check the message."
             )

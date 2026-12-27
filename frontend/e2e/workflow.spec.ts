@@ -37,7 +37,7 @@ test.describe("BriefReady workflow", () => {
     await expect(table.getByText("“a way to book tables”")).toBeVisible();
     await expect(table.getByText("“No online payments.”")).toBeVisible();
     await expect(
-      page.getByRole("heading", { name: "Decision Dependency Map" }),
+      page.getByRole("heading", { name: "Why these answers matter" }),
     ).toBeVisible();
     if (process.env.E2E_SCREENSHOTS) {
       await page.screenshot({
@@ -63,9 +63,9 @@ test.describe("BriefReady workflow", () => {
     }
 
     // Step 4: client reply loop
-    await page.getByRole("button", { name: "Go to Reply Loop" }).click();
+    await page.getByRole("button", { name: "Continue to client reply" }).click();
     await page.getByRole("button", { name: "Load Sample Reply" }).click();
-    await page.getByRole("button", { name: "Reconcile Reply" }).click();
+    await page.getByRole("button", { name: "Check changes" }).click();
     await page.getByTestId("proposal").first().waitFor();
     for (const item of await page.getByTestId("proposal").all()) {
       await item
@@ -104,10 +104,10 @@ test.describe("BriefReady workflow", () => {
     await expect(page.getByText("Clarification needed")).toBeVisible();
 
     await page
-      .getByRole("button", { name: "Edit or override Booking method" })
+      .getByRole("button", { name: "Edit decision for Booking method" })
       .click();
     await page.getByLabel("Status label").selectOption("Confirmed");
-    await page.getByRole("button", { name: "Save override" }).click();
+    await page.getByRole("button", { name: "Save decision" }).click();
     await expect(page.getByText(/how this was confirmed/)).toBeVisible();
 
     await page
@@ -116,7 +116,7 @@ test.describe("BriefReady workflow", () => {
     await page
       .getByLabel("Decision summary")
       .fill("Request form (manual confirmation)");
-    await page.getByRole("button", { name: "Save override" }).click();
+    await page.getByRole("button", { name: "Save decision" }).click();
 
     const row = page.locator("tr", { hasText: "Booking method" });
     await expect(row).toContainText("User note");
@@ -138,7 +138,7 @@ test.describe("BriefReady workflow", () => {
       .fill(
         "We need a menu page. We also want online ordering and delivery tracking for drivers.",
       );
-    await page.getByRole("button", { name: "Preview Masked Text" }).click();
+    await page.getByRole("button", { name: "Check privacy" }).click();
     await page.getByRole("button", { name: "Analyse Request" }).click();
     const panel = page.getByRole("region", { name: "Not assessed" });
     await expect(panel).toContainText("online ordering and delivery tracking");
@@ -177,9 +177,9 @@ test("agent uses topic metadata and keeps unrelated edits after a reply", async 
   expect(body.goal).toBe("launch");
   expect(Object.keys(body.topics[0]).sort()).toEqual(["category", "critical"]);
   await expect(page.getByLabel("Client follow-up")).toHaveValue(/3\. /);
-  await page.getByRole("button", { name: "Go to Reply Loop" }).click();
+  await page.getByRole("button", { name: "Continue to client reply" }).click();
   await page.getByRole("button", { name: "Load Sample Reply" }).click();
-  await page.getByRole("button", { name: "Reconcile Reply" }).click();
+  await page.getByRole("button", { name: "Check changes" }).click();
   await page.getByTestId("proposal").first().waitFor();
   for (const item of await page.getByTestId("proposal").all()) {
     await item
@@ -192,7 +192,7 @@ test("agent uses topic metadata and keeps unrelated edits after a reply", async 
   await expect(
     page.getByRole("heading", { name: "Preserved Evidence History" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: /Edit & Copy/ }).click();
+  await page.getByRole("button", { name: /Your brief/ }).click();
   await expect(page.getByLabel("Project brief title")).toHaveValue(
     "My edited project",
   );
@@ -208,11 +208,11 @@ test("changing the source asks before clearing the previous project", async ({
   await page.getByRole("button", { name: "Cafe sample" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   await expect(page.getByText("Clarification needed")).toBeVisible();
-  await page.getByRole("button", { name: /Paste & Mask/ }).click();
+  await page.getByRole("button", { name: /Message/ }).click();
   page.once("dialog", (d) => d.accept());
   await page.locator("#raw-client-message").fill("A new project");
   await expect(
-    page.getByRole("button", { name: /Verify Scope/ }),
+    page.getByRole("button", { name: /Review/ }),
   ).toBeDisabled();
   await expect(page.locator("#approved-masked-text")).toHaveCount(0);
 });

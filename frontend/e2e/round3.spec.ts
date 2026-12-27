@@ -7,11 +7,11 @@ test("Hindi request, Hinglish correction, selective approval and deferred work",
   await page.getByRole("button", { name: "हिन्दी उदाहरण" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   await page
-    .getByRole("button", { name: /Reply Loop/ })
+    .getByRole("button", { name: /Add client reply/ })
     .first()
     .click();
   await page.getByText("Try a conflicting reply with extra work").click();
-  await page.getByRole("button", { name: "Reconcile Reply" }).click();
+  await page.getByRole("button", { name: "Check changes" }).click();
   const proposals = page.getByTestId("proposal");
   await expect(proposals).toHaveCount(3);
   const pages = proposals.filter({ hasText: "Page count" });
@@ -30,7 +30,7 @@ test("Hindi request, Hinglish correction, selective approval and deferred work",
   await expect(page.getByLabel("Pending client questions")).toHaveValue(
     /payments/,
   );
-  await page.getByRole("button", { name: /Edit & Copy/ }).click();
+  await page.getByRole("button", { name: /Your brief/ }).click();
   const labels = await page
     .getByLabel("Confirmed Deliverables item")
     .evaluateAll((nodes) =>

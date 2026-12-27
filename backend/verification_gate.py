@@ -164,7 +164,7 @@ def verify_candidate(
     is_excl_quote = contains_exclusion(verbatim)
     is_excl_sentence = contains_exclusion(enclosing_sentence)
     # Do not transfer a negation from a different clause to a quoted feature.
-    if candidate.category == "core_capabilities" and not is_excl_quote and re.search(r"[,;]|\bbut\b|लेकिन", enclosing_sentence, re.I):
+    if not is_excl_quote and re.search(r"[,;]|\b(?:but|and|lekin|however)\b|लेकिन|और", enclosing_sentence, re.I):
         is_excl_sentence = False
     is_cond_quote = contains_conditional(verbatim)
     is_cond_sentence = contains_conditional(enclosing_sentence)

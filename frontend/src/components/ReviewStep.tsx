@@ -5,7 +5,7 @@ import {
   AlertOctagon,
   ArrowRight,
   CheckCircle2,
-  GitBranch,
+
   History,
   Pencil,
   Save,
@@ -70,6 +70,8 @@ export function ReviewStep({
   const [draftEvidence, setDraftEvidence] = useState("");
   const [draftError, setDraftError] = useState<string | null>(null);
 
+  const [filter,setFilter] = useState("All");
+  const visible=decisions.filter(d=>filter==="All" || (filter==="Needs answers")===(d.status==="Unclear"||d.status==="Missing"));
   const hasMaskDiff = rawText.trim() !== maskedText.trim();
 
   const counts = {
@@ -190,7 +192,7 @@ export function ReviewStep({
               )}
               {rejectedProposalsCount > 0 && (
                 <p className="mt-1 text-xs font-semibold">
-                  No-Assumption Gate blocked {rejectedProposalsCount} unverified proposal(s).
+                  We skipped {rejectedProposalsCount} unverified proposal(s).
                 </p>
               )}
             </div>
@@ -275,7 +277,7 @@ export function ReviewStep({
               text={viewMode === "local_raw" ? rawText : maskedText}
               decisions={decisions}
               selectedDecisionId={selectedDecisionId}
-              onSelectDecision={onSelectDecision}
+              onSelectDecision={(id)=>{if(!visible.some(d=>d.id===id)) setFilter("All");onSelectDecision(id)}}
               sourceFilter="initial"
             />
 
@@ -288,7 +290,7 @@ export function ReviewStep({
                   text={replyText}
                   decisions={decisions}
                   selectedDecisionId={selectedDecisionId}
-                  onSelectDecision={onSelectDecision}
+                  onSelectDecision={(id)=>{if(!visible.some(d=>d.id===id)) setFilter("All");onSelectDecision(id)}}
                   sourceFilter="reply"
                 />
               </div>
@@ -350,15 +352,19 @@ export function ReviewStep({
                   Decision review
                 </h3>
                 <p className="text-xs text-ink-500">
-                  Every Confirmed item passed exact-quote & commitment checks.
+                  Select a row to see its source. Edit anything that looks wrong.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2.5 py-1 text-xs font-semibold text-forest-700">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                No-Assumption Gate active
+                Evidence checked
               </span>
             </div>
 
+            <div role="group" aria-label="Filter decisions" className="filters">
+              {["All","Needs answers","Settled"].map((label,i)=><button key={label} aria-pressed={filter===label} disabled={!!editingId} onClick={()=>setFilter(label)}>{label} · {[decisions.length,counts.unclear+counts.missing,counts.confirmed+counts.exclusions][i]}</button>)}
+            </div>
+            {!visible.length&&<p role="status" className="p-6 text-sm">No decisions here. Choose All to see the full review.</p>}
             <div className="overflow-x-auto">
               <table className="decisions w-full min-w-[600px] border-collapse text-left text-sm">
                 <thead className="bg-paper-100/80 text-xs font-semibold uppercase tracking-wide text-ink-500">
@@ -366,11 +372,11 @@ export function ReviewStep({
                     <th scope="col" className="px-4 py-3">Decision</th>
                     <th scope="col" className="px-3 py-3">Status</th>
                     <th scope="col" className="px-3 py-3">Evidence</th>
-                    <th scope="col" className="px-4 py-3 text-right">Override</th>
+                    <th scope="col" className="px-4 py-3 text-right">Edit</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-paper-200">
-                  {decisions.map((d) => {
+                  {visible.sort((a,b)=>Number(b.status==="Unclear")-Number(a.status==="Unclear")||Number(a.status==="Missing")-Number(b.status==="Missing")).map((d) => {
                     const isSelected = d.id === selectedDecisionId;
                     const isEditing = editingId === d.id;
 
@@ -487,7 +493,7 @@ export function ReviewStep({
                                   className="inline-flex items-center gap-1.5 rounded-lg bg-forest-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-1"
                                 >
                                   <Save className="h-3.5 w-3.5" aria-hidden="true" />
-                                  Save override
+                                  Save decision
                                 </button>
                               </div>
                             </div>
@@ -508,7 +514,7 @@ export function ReviewStep({
                                   {d.is_critical_blocker &&
                                     (d.status === "Unclear" || d.status === "Missing") && (
                                       <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
-                                        Blocker
+                                        Important
                                       </span>
                                     )}
                                 </span>
@@ -574,7 +580,7 @@ export function ReviewStep({
                                   e.stopPropagation();
                                   startEdit(d);
                                 }}
-                                aria-label={`Edit or override ${d.title}`}
+                                aria-label={`Edit decision for ${d.title}`}
                                 className="inline-flex items-center gap-1 rounded-lg border border-paper-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-ink-700 transition hover:border-forest-300 hover:text-forest-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600"
                               >
                                 <Pencil className="h-3 w-3" aria-hidden="true" />
@@ -591,18 +597,9 @@ export function ReviewStep({
             </div>
           </div>
 
-          {/* Decision Dependency Map */}
-          <div className="rounded-2xl border border-paper-300 bg-white p-5 shadow-card">
-            <div className="flex items-center gap-2">
-              <GitBranch className="h-5 w-5 text-forest-700" aria-hidden="true" />
-              <h3 className="font-display text-lg font-bold text-ink-900">
-                Decision Dependency Map
-              </h3>
-            </div>
-            <p className="mt-1 text-xs text-ink-500">
-              Explains why unresolved blockers change architecture, timeline, and price before development begins.
-            </p>
-
+          <details className="panel">
+          <summary><h3 className="inline text-lg font-bold">Why these answers matter</h3></summary>
+          <p className="my-2 text-sm">See how each answer could affect the work, price or deadline.</p>
             {dependencyMap.length === 0 ? (
               <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-medium text-emerald-900">
                 No critical open dependency blockers remain. Every major branching choice is settled.
@@ -620,7 +617,7 @@ export function ReviewStep({
                       </span>
                       <span className="text-ink-400" aria-hidden="true">→</span>
                       <span className="rounded-full border border-amber-300 bg-amber-100 px-2.5 py-0.5 font-bold text-amber-950">
-                        Open blocker: {item.blocker_question}
+                        Question: {item.blocker_question}
                       </span>
                     </div>
                     <p className="mt-2 text-xs text-ink-600">{item.why_it_matters}</p>
@@ -643,7 +640,7 @@ export function ReviewStep({
                 ))}
               </div>
             )}
-          </div>
+          </details>
         </div>
       </div>
     </section>

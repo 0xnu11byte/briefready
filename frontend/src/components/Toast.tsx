@@ -29,7 +29,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-5 z-50 max-w-sm"
+      className="pointer-events-none fixed bottom-24 right-5 z-50 max-w-sm"
     >
       <div
         className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium shadow-lift ${toneClasses}`}
@@ -40,7 +40,7 @@ export function Toast({ toast, onDismiss }: ToastProps) {
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss notification"
-          className="rounded-md p-1 opacity-80 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+          className="pointer-events-auto rounded-md p-1 opacity-80 transition hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

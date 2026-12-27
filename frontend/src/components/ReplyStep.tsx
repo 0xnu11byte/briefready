@@ -60,7 +60,7 @@ export function ReplyStep({
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-forest-50 px-2.5 py-1 text-xs font-semibold text-forest-700">
               <GitCompare className="h-3.5 w-3.5" aria-hidden="true" />
-              Step 4 · Client Reply Reconciliation Loop
+              Step 4 · Client reply
             </span>
             <h2
               id="step-4-heading"
@@ -69,10 +69,9 @@ export function ReplyStep({
               Paste the client&apos;s reply to verify every change
             </h2>
             <p className="mt-1 max-w-2xl text-sm text-ink-500">
-              Replies are masked locally in your browser before reconciliation. Every updated
-              decision records its new quote and keeps the earlier evidence accessible.
+              We hide common contact details. Compare the reply with the current brief before applying any changes.
               {replyCount > 0 &&
-                ` ${replyCount} repl${replyCount === 1 ? "y" : "ies"} reconciled so far; you can paste another.`}
+                ` ${replyCount} repl${replyCount === 1 ? "y" : "ies"} reviewed so far. You can paste another.`}
             </p>
           </div>
           <button
@@ -140,12 +139,12 @@ export function ReplyStep({
             {isReconciling ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span role="status">Reconciling…</span>
+                <span role="status">Comparing…</span>
               </>
             ) : (
               <>
                 <GitCompare className="h-4 w-4" aria-hidden="true" />
-                <span>Reconcile Reply</span>
+                <span>Check changes</span>
               </>
             )}
           </button>
