@@ -1,104 +1,114 @@
-<a href="https://briefready-mocha-tau.vercel.app/#cafe-film" aria-label="Watch A Table for Two"><picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/hdr.webp">
-  <img width="100%" src="docs/table/hdr.gif" alt="BriefReady · From chat to clarity.">
-</picture></a>
-
-<div align="center">
-
-**[▶ Watch A Table for Two · 90 seconds](https://briefready-mocha-tau.vercel.app/#cafe-film)　 · 　[Try BriefReady](https://briefready-mocha-tau.vercel.app)**
-
-[Film file](frontend/public/cafe-story.mp4) · [English captions](frontend/public/cafe-story.vtt) · [Architecture](#architecture) · [Tests](#tests) · [Local setup](#run-it-locally)
-
-</div>
-
-**How much would you charge for a booking button?** Before he can answer, Kabir needs to know what happens after someone clicks it.
-
-BriefReady helps freelancers and small teams turn a message into an editable project brief. Confirmed and unclear points show the original wording. Missing decisions become questions for the client.
-
-## 01　A table for two
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/opening.webp">
-  <img width="100%" src="docs/table/opening.gif" alt="Café owner Meera asks Kabir for a five-page website with table booking and no online payments. He imagines a request form and a live calendar.">
-</picture>
-
-A form takes a name and a phone number. A live calendar needs available time slots and a way to stop double bookings. Meera has asked for **“a way to book tables”**. Both ideas fit.
-
-## 02　What did Meera actually say?
-
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/flow.webp">
-  <img width="100%" src="docs/table/flow.gif" alt="The real desktop and mobile walkthrough moves from the message through privacy preview, evidence, Aura, the brief and a changed request.">
-</picture>
-
-Kabir pastes the message and checks the privacy preview. He selects **Booking method**. The original sentence lights up beside the decision.
-
-**Five pages** are confirmed. **Online payments** are excluded. **How to book** is still open.
-
-<details>
-<summary>Open the desktop and mobile screenshots</summary>
-
-[Desktop workspace](docs/aurora/home-desktop.webp) · [Evidence](docs/aurora/2-review-desktop.webp) · [Aura](docs/aurora/aura-desktop.webp) · [Change review](docs/aurora/4-reply-desktop.webp)
+<a href="https://briefready-mocha-tau.vercel.app/"><img src="docs/cafe/intro.svg" width="100%" alt="BriefReady. From client chat to project brief."></a>
 
 <p align="center">
-<img src="docs/table/message.webp" width="31%" alt="Mobile request input">
-<img src="docs/table/review.webp" width="31%" alt="Mobile review and readiness check">
-<img src="docs/table/brief.webp" width="31%" alt="Mobile brief with PDF and Word exports">
+  <a href="https://briefready-mocha-tau.vercel.app/"><strong>Try BriefReady</strong></a>　·　<a href="https://briefready-mocha-tau.vercel.app/#cafe-film"><strong>Watch the 90-second film</strong></a>　·　<a href="#try-the-same-chat">Try this story</a>
 </p>
 
-[Mobile privacy preview](docs/table/preview.webp) · [Ask Aura on mobile](docs/aurora/aura-mobile.webp) · [Mobile change review](docs/table/reply.webp)
+**BriefReady helps freelancers and small teams agree on what to build before they quote a price.** Paste a client message in English, Hindi or Hinglish. Get an editable English brief, a checklist and questions you can send back. When the client replies, you decide what changes.
 
-</details>
+<p align="center">
+  <a href="#architecture">Architecture</a>　·　<a href="#tests">Tests</a>　·　<a href="#run-it-locally">Local setup</a>　·　<a href="docs/table/quiet.md">Read without animation</a>
+</p>
 
-## 03　One question saves a calendar
+## How much would you charge for “Book a table”?
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/ask.webp">
-  <img width="100%" src="docs/table/ask.gif" alt="Kabir asks Aura for a draft. Meera says a form is enough and staff will call to confirm.">
-</picture>
+Meera runs a café. Kabir builds websites. Before he can give her a price, he needs to know what should happen when a guest taps that button.
+
+<a href="https://briefready-mocha-tau.vercel.app/#cafe-film"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/opening.webp">
+  <img src="docs/cafe/hello.webp" width="100%" alt="Meera asks Kabir for a five-page café website with table bookings and no online payments. Play A Table for Two.">
+</picture></a>
+
+A **request form** lets staff call back. An **instant booking** needs a live calendar that stops two guests from reserving the same table. Both fit Meera’s message. Only one belongs in Kabir’s estimate.
+
+## What did Meera actually say?
+
+Kabir pastes the chat and checks the privacy preview. He can remove private details before the message leaves his browser.
+
+[![The original café message in the BriefReady workspace](docs/cafe/message.png)](docs/cafe/message.png)
+
+He searches for **hum denge**. BriefReady keeps Meera’s words next to the English decision, so Kabir can check who promised what.
+
+<a href="docs/cafe/photos.png"><picture>
+  <source media="(max-width: 600px)" srcset="docs/cafe/phone-photos.png">
+  <img src="docs/cafe/photos.png" width="100%" alt="Confirmed. Photos hum denge means the client will provide the photos.">
+</picture></a>
+
+**“Photos hum denge”** settles who sends the photos. **“Agar time mila, photos hum denge”** means *we’ll send them if we get time*. That promise still needs checking.
+
+## One question changes the estimate
+
+[Booking method](docs/cafe/booking.png) is **unclear**. The launch date is **missing**. Kabir uses **Ask Aura** to draft a follow-up, edits it and sends it himself.
 
 > **Kabir**　Should guests book instantly, or will your team call them back?
 >
-> **Meera**　Just a form, please. We'll call to confirm.
+> **Meera**　Just a form, please. We’ll call to confirm.
 
-Kabir edits Aura's draft and sends it himself. One answer takes the live calendar off his estimate.
+Kabir can leave the live calendar out. Then another message arrives.
 
-## 04　“Just one more change…”
+## “Three pages now. Can we add Stripe too?”
 
-<picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/twist.webp">
-  <img width="100%" src="docs/table/twist.gif" alt="Meera asks for three pages and Stripe. BriefReady separates the page-count conflict from extra payment work.">
-</picture>
+**Five pages or three?** The new number conflicts with the first request. Kabir checks both quotes and chooses **Use reply**.
 
-“Ab teen pages karo. Stripe bhi add kar do.”
+<a href="docs/cafe/pages.png"><picture>
+  <source media="(max-width: 600px)" srcset="docs/cafe/phone-pages.png">
+  <img src="docs/cafe/pages.png" width="100%" alt="Five pages in the original message and three in the reply.">
+</picture></a>
 
-*Make it three pages now. Add Stripe too.*
+**What about payments?** Meera originally ruled them out. Stripe would add checkout, refunds and testing. BriefReady flags the extra work for approval so Kabir can discuss time and cost first.
 
-**Five pages → three** changes a decision. **No payments → Stripe** brings extra work. Kabir compares both messages, checks the cost and asks before adding anything.
+<a href="docs/cafe/stripe.png"><picture>
+  <source media="(max-width: 600px)" srcset="docs/cafe/phone-stripe.png">
+  <img src="docs/cafe/stripe.png" width="100%" alt="The original exclusion and the new Stripe request appear together. The app flags a conflict and extra work.">
+</picture></a>
 
-Meera chooses three pages. Payments can wait.
+Meera decides payments can wait. Kabir chooses **Keep current** for payments, then **Apply decisions**.
 
-## 05　Finally, a confirmed booking
+## What Kabir will build
 
-<picture>
+<a href="docs/cafe/result.png"><picture>
+  <source media="(max-width: 600px)" srcset="docs/cafe/phone-result.png">
+  <img src="docs/cafe/result.png" width="100%" alt="Confirmed deliverables. Three pages, a request form and photos from Meera.">
+</picture></a>
+
+**The budget and launch date are still open.** Kabir can copy the remaining questions, save a version, export a PDF or Word document, or share one copy for review.
+
+<p align="center"><picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/final.webp">
-  <img width="100%" src="docs/table/final.gif" alt="Meera and Kabir share coffee. A table for two is confirmed.">
-</picture>
+  <img src="docs/cafe/coffee.webp" width="640" alt="Meera and Kabir finally meet at the café. A table for two, confirmed.">
+</picture></p>
 
-Kabir saves a version and sends the updated brief for review. The café gets its booking form. The calendar stays off the list. And the two of them finally get a coffee.
+## Try the same chat
 
----
+[Open BriefReady](https://briefready-mocha-tau.vercel.app/) and paste this fictional request. Choose **Check privacy**, then **Analyse Request**.
 
-### Try it in the workspace
+```text
+Hume cafe ke liye 5 pages ki website chahiye.
+Need a way to book tables. No online payments. Photos hum denge.
+```
 
-For a software project, try the **Software** sample and check the stock dashboard, CSV export and excluded email alerts. For the café story, follow these steps.
+Open **Add client reply**, paste the reply below and choose **Check changes**.
 
-1. Choose **Guided example**, check the masked text and select **Analyse Request**. Open **Booking method** to inspect the quote.
-2. Select **Ask Aura → Find gaps → Draft questions**. Try “Client se kya poochu?” Edit the text before copying it.
-3. To reproduce the change scene, start a fresh **हिन्दी** example. Analyse it and open **Add client reply → Try a conflicting reply with extra work → Check changes**. Review each proposal before applying it.
-4. Open **Your brief**, save a version and download a PDF or Word file. A seven-day review link lets anyone with the link read that copy and respond once.
+```text
+Ab teen pages karo. Add Stripe payments.
+Just a booking request form. We will call to confirm.
+```
 
-The characters and dialogue are fictional. The app captures use two built-in examples from the local build. The hosted site may differ. [Read the story without animation](docs/table/quiet.md) or [open the original illustrated version](docs/story/briefready.gif).
+Accept the form and three pages. Keep the original payment exclusion. Open **Your brief** after applying the decisions and check the result against the example above.
+
+### On a phone
+
+<p align="center">
+  <a href="docs/cafe/phone-message.png"><img src="docs/cafe/phone-message.png" width="31%" alt="Paste the client message on mobile"></a>
+  <a href="docs/cafe/phone-aura.png"><img src="docs/cafe/phone-aura.png" width="31%" alt="Aura lists decisions that need answers"></a>
+  <a href="docs/cafe/phone-brief.png"><img src="docs/cafe/phone-brief.png" width="31%" alt="Save or download the editable brief on mobile"></a>
+</p>
+
+Select any screenshot to read it at full size.
+
+[Client message](docs/cafe/phone-message.png) · [Booking question](docs/cafe/phone-booking.png) · [Aura](docs/cafe/phone-aura.png) · [Brief](docs/cafe/phone-brief.png) · [Payment review](docs/cafe/phone-stripe.png)
+
+The screenshots show a local build with fictional data. The mobile captures use Chromium’s phone viewport. [Film file](frontend/public/cafe-story.mp4) · [English captions](frontend/public/cafe-story.vtt)
 
 <details>
 <summary>What stays local, what gets sent, and how Aura works</summary>
@@ -114,7 +124,9 @@ The characters and dialogue are fictional. The app captures use two built-in exa
 
 ## Architecture
 
-The browser prepares a privacy preview. FastAPI checks the request against the client's words. The freelancer decides what enters the brief.
+The **Next.js and TypeScript** frontend prepares the privacy preview. The **Python and FastAPI** backend checks each quote against the approved message. The freelancer decides which changes enter the brief.
+
+When Meera asks for Stripe, the server compares her reply with the original exclusion. The review screen waits for Kabir’s decision before updating the brief.
 
 ```mermaid
 flowchart TD
@@ -189,6 +201,9 @@ briefready/
 
 ## Run it locally
 
+<details>
+<summary><strong>Start the API and website on Windows, macOS or Linux</strong></summary>
+
 Use Python 3.12 and Node.js 22. Open two terminals in the project root. The default configuration runs without an AI key.
 
 **Terminal 1 · Windows PowerShell**
@@ -222,7 +237,11 @@ npm run dev
 
 Open [BriefReady](http://localhost:3000) and choose **Guided example**. If analysis fails, check [API health](http://localhost:8000/health) and [API docs](http://localhost:8000/docs).
 
+</details>
+
 ## Tests
+
+**170 automated checks passed** in the local Round 3 release run. [See the tested scenarios and roadmap](ROUND3.md#release-checks).
 
 Local release checks used synthetic requests and a mock provider for AI tests. See [verification steps](STUDIO.md#verification) for browser setup.
 
@@ -232,6 +251,9 @@ Local release checks used synthetic requests and a mock provider for AI tests. S
 | Frontend | `npm test` | 30 passed |
 | TypeScript and production build | `npm run typecheck` then `npm run build` | Passed |
 | Desktop and mobile Chromium | `npm run test:e2e` with both services running | 33 passed, one desktop keyboard check skipped on mobile |
+
+<details>
+<summary><strong>How we measured extraction and reply accuracy</strong></summary>
 
 ## Evaluation
 
@@ -259,7 +281,9 @@ Current result on the **development set** (12 synthetic requests, 117 labelled d
 
 ---
 
-## Round 3 follow-up
+</details>
+
+## When the client changes who does the work
 
 Try **Photos hum denge** in a website request. In Review, search for **hum denge** to check the original words. A firm promise settles who supplies the photos. A conditional promise like **Agar time mila, photos hum denge** stays open. If the next reply asks **Photos aap source karo**, review the extra work before accepting it.
 
