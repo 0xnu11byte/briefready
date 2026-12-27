@@ -91,6 +91,8 @@ Kabir saves a version and sends the updated brief for review. The café gets its
 
 ### Try it in the workspace
 
+For a software project, try the **Software** sample and check the stock dashboard, CSV export and excluded email alerts. For the café story, follow these steps.
+
 1. Choose **Guided example**, check the masked text and select **Analyse Request**. Open **Booking method** to inspect the quote.
 2. Select **Ask Aura → Find gaps → Draft questions**. Try “Client se kya poochu?” Edit the text before copying it.
 3. To reproduce the change scene, start a fresh **हिन्दी** example. Analyse it and open **Add client reply → Try a conflicting reply with extra work → Check changes**. Review each proposal before applying it.
@@ -104,7 +106,7 @@ The characters and dialogue are fictional. The app captures use two built-in exa
 - The browser masks common emails, phone numbers and links. Remove names and confidential details yourself. The approved preview goes to FastAPI. English, Hindi and Hinglish rules cover common phrases. Check the original quotes and unassessed text.
 - Projects and versions stay in this browser. A review link uploads the shared copy to the API. Revoke access when you are done.
 - Local guidance works without a model key. In AI mode, Aura sends a masked question and current step for action selection. Project analysis separately sends the approved preview to the provider. Aura cannot send messages or approve work.
-- Skip the intro, pause the lights or use reduced motion. Sound starts muted. Use the speaker to enable a quiet chime.
+- The 3.5-second intro plays on each regular homepage load. Tap or press a key to skip it. Direct film links, client reviews, paused motion and reduced motion bypass it. Sound starts muted. Use the speaker to enable a quiet chime.
 
 [Storage, setup and limitations](STUDIO.md) · [Round 3 examples](ROUND3.md)
 
@@ -229,7 +231,7 @@ Local release checks used synthetic requests and a mock provider for AI tests. S
 | Backend | `python -m pytest -q` in the backend environment | 83 passed |
 | Frontend | `npm test` | 29 passed |
 | TypeScript and production build | `npm run typecheck` then `npm run build` | Passed |
-| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 27 passed, one desktop keyboard check skipped on mobile |
+| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 31 passed, one desktop keyboard check skipped on mobile |
 
 ## Evaluation
 

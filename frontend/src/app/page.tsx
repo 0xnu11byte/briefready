@@ -15,9 +15,10 @@ import { mergeOutput, type Output } from "@/lib/merge";
 import { BriefStep } from "@/components/BriefStep";
 import { Aura } from "@/components/Aura";
 import { useAuroraSound } from "@/lib/auroraSound";
+import { Splash } from "@/components/Splash";
 import { Sky } from "@/components/Sky";
 import { StoryFilm } from "@/components/StoryFilm";
-import { Coffee, ShieldCheck, Languages } from "lucide-react";
+import { LayoutDashboard, Coffee, ShieldCheck, Languages } from "lucide-react";
 import { Header } from "@/components/Header";
 import { MaskStep } from "@/components/MaskStep";
 import { ReplyStep } from "@/components/ReplyStep";
@@ -235,34 +236,32 @@ export default function BriefReadyPage() {
     };
   }, []);
 
-  function handleLoadSample() {
+  function loadExample(text: string, type: ProjectType = "website", guided = false) {
+    if (!brief && (rawText.trim() || (maskPreviewOpen && maskedText.trim())) &&
+        !window.confirm("Replace your current message and privacy preview with this example?")) return;
     if (!invalidate()) return;
-    setProjectType("website");
-    setRawText(SAMPLE_CLIENT_MESSAGE);
-    const result = maskSensitiveText(SAMPLE_CLIENT_MESSAGE);
+    setTour(guided);
+    setProjectType(type);
+    setRawText(text);
+    const result = maskSensitiveText(text);
     setMaskedText(result.maskedText);
     setReplacements(result.replacements);
     setMaskPreviewOpen(true);
     setAnalyseError(null);
     setCurrentStep(1);
-    showToast(
-      "Sample cafe request loaded. Review masked text and click Analyse.",
-      "info",
-    );
-    return true;
+    showToast("Example loaded. Check the privacy preview before analysis.", "info");
   }
 
-  function handleLoadMaskingSample() {
-    if (!invalidate()) return;
-    setProjectType("website");
-    setRawText(SAMPLE_MASKING_MESSAGE);
-    const result = maskSensitiveText(SAMPLE_MASKING_MESSAGE);
-    setMaskedText(result.maskedText);
-    setReplacements(result.replacements);
-    setMaskPreviewOpen(true);
-    setAnalyseError(null);
-    setCurrentStep(1);
-    showToast("Loaded sample with email, phone & URL masked locally.", "info");
+  function startGuide() {
+    loadExample(SAMPLE_CLIENT_MESSAGE, "website", true);
+  }
+
+  function loadReplyExample(value: string) {
+    if (rawReply.trim() && !window.confirm("Replace the reply you typed with a sample?")) return;
+    setRawReply(value);
+    setReconcileError(null);
+    setReconcileNotice(null);
+    showToast("Sample client reply loaded.", "info");
   }
 
   function handlePreviewMask() {
@@ -504,6 +503,7 @@ export default function BriefReadyPage() {
         (paused ? " paused" : "")
       }
     >
+      <Splash />
       <Sky paused={paused} />
       <div inert={busy} className="contents">
         {workspace.dashboard}
@@ -528,15 +528,7 @@ export default function BriefReadyPage() {
           hasReply={!!rawReply.trim()}
           ai={mode === "hybrid" && aiConfigured === true}
           go={setCurrentStep}
-          sample={() => {
-            if (
-              !brief &&
-              rawText.trim() &&
-              !window.confirm("Replace this message with the example?")
-            )
-              return;
-            if (handleLoadSample()) setTour(true);
-          }}
+          sample={startGuide}
           preview={handlePreviewMask}
           analyse={() => void runAnalyse()}
           compare={() =>
@@ -555,9 +547,7 @@ export default function BriefReadyPage() {
           onModeChange={setMode}
           aiConfigured={aiConfigured}
           backendReachable={backendReachable}
-          onLoadSample={() => {
-            if (handleLoadSample()) setTour(true);
-          }}
+          onLoadSample={startGuide}
           onReset={invalidate}
           hasResults={decisions.length > 0}
         />
@@ -603,7 +593,7 @@ export default function BriefReadyPage() {
                 Turn a client message into a project brief, checklist and
                 questions.
               </p>
-              <StoryFilm trySample={rawText.trim() || brief ? undefined : () => { if (handleLoadSample()) setTour(true); }} />
+              <StoryFilm trySample={rawText.trim() || brief ? undefined : startGuide} />
             </div>
           ) : (
             <Journey
@@ -645,6 +635,7 @@ export default function BriefReadyPage() {
               rawText={rawText}
               onRawTextChange={(val) => {
                 if (!invalidate()) return;
+                setTour(false);
                 setRawText(val);
                 if (maskPreviewOpen) {
                   setMaskPreviewOpen(false);
@@ -684,9 +675,19 @@ export default function BriefReadyPage() {
             <div className="examples">
               <span>Try a sample</span>
               <div>
-                <button aria-label="Cafe sample" onClick={handleLoadSample}>
+                <button aria-label="Cafe sample" onClick={() => loadExample(SAMPLE_CLIENT_MESSAGE)}>
                   <Coffee size={15} />
                   Café website
+                </button>
+                <button
+                  aria-label="Software sample"
+                  onClick={() => loadExample(
+                    "We need a stock tracking app for our shop. Staff need a login. Managers need a dashboard and CSV export. No email alerts. We want it ready soon.",
+                    "small_software",
+                  )}
+                >
+                  <LayoutDashboard size={15} />
+                  Software
                 </button>
                 {[
                   [
@@ -701,21 +702,14 @@ export default function BriefReadyPage() {
                   <button
                     key={label}
                     aria-label={label}
-                    onClick={() => {
-                      if (!invalidate()) return;
-                      setRawText(value);
-                      setProjectType("website");
-                      setMaskedText(value);
-                      setReplacements([]);
-                      setMaskPreviewOpen(true);
-                    }}
+                    onClick={() => loadExample(value)}
                   >
                     <Languages size={15} />
                     {label.split(" ")[0]}
                   </button>
                 ))}
                 <button
-                  onClick={handleLoadMaskingSample}
+                  onClick={() => loadExample(SAMPLE_MASKING_MESSAGE)}
                   aria-label="Sample with email/phone/URL"
                 >
                   <ShieldCheck size={15} />
@@ -771,7 +765,7 @@ export default function BriefReadyPage() {
             <button
               className="mb-4 rounded-xl bg-forest-50 p-3 text-sm font-semibold text-forest-800"
               onClick={() =>
-                setRawReply(
+                loadReplyExample(
                   "Ab teen pages karo. Add Stripe payments. Admin dashboard bhi add karo.",
                 )
               }
@@ -783,10 +777,7 @@ export default function BriefReadyPage() {
             <ReplyStep
               rawReply={rawReply}
               onRawReplyChange={setRawReply}
-              onLoadSampleReply={() => {
-                setRawReply(SAMPLE_CLIENT_REPLY);
-                showToast("Sample client reply loaded.", "info");
-              }}
+              onLoadSampleReply={() => loadReplyExample(SAMPLE_CLIENT_REPLY)}
               onReconcile={handleReconcile}
               isReconciling={isReconciling}
               errorMessage={reconcileError}
