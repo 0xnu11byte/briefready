@@ -21,6 +21,15 @@ export function StoryFilm({ trySample }: { trySample?: () => void }) {
     if (open && !dialog.current?.open) dialog.current?.showModal();
   }, [open]);
 
+  // The browser queues "close". Clear the old state before a new hash can arrive.
+  function closeFilm() {
+    dialog.current?.close();
+    setOpen(false);
+    if (location.hash === "#cafe-film") {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+  }
+
   return (
     <>
       <button type="button" aria-haspopup="dialog" className={styles.watch}
@@ -30,14 +39,13 @@ export function StoryFilm({ trySample }: { trySample?: () => void }) {
       </button>
       {open && (
         <dialog ref={dialog} className={styles.frame} aria-labelledby="film-name"
-          onClose={() => {
-            setOpen(false);
-            if (location.hash === "#cafe-film")
-              history.replaceState(history.state, "", location.pathname + location.search);
+          onCancel={(event) => {
+            event.preventDefault();
+            closeFilm();
           }}>
           <div className={styles.bar}>
             <strong id="film-name">A Table for Two</strong>
-            <button aria-label="Close film" type="button" onClick={() => dialog.current?.close()}>
+            <button aria-label="Close film" type="button" onClick={closeFilm}>
               <X size={20} />
             </button>
           </div>
@@ -48,7 +56,7 @@ export function StoryFilm({ trySample }: { trySample?: () => void }) {
           <div className={styles.bar}>
             <a href="/cafe-story.mp4" download>Download video</a>
             {trySample && <button type="button" onClick={() => {
-              dialog.current?.close();
+              closeFilm();
               trySample();
             }}>Try the café example</button>}
           </div>
