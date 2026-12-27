@@ -15,43 +15,43 @@ export function Journey({
   step,
   count,
   open,
-  preview,
+  controls,
 }: {
   step: number;
   count: number;
   open: number;
-  preview: boolean;
+  controls: React.ReactNode;
 }) {
-  const titles = [
-    "Turn a message into a brief.",
-    "Check the evidence.",
-    "Prepare your client handoff.",
-    "See what changed.",
-  ];
-  const hints = [
-    preview
-      ? "Check the privacy preview below, then analyse the request."
-      : "Paste a request or try the café example. Review the wording before sharing it with the server.",
-    open +
-      " of " +
-      count +
-      " decisions need clarification. Select a decision to check its source, then open the editable brief.",
-    "Edit your checklist and copy the brief. For a shorter message, let the scope agent pick up to three questions.",
-    "Paste the client’s response. Compare changes, then return to the brief for the next round.",
-  ];
+  const heading =
+    step === 2 ? (
+      <>
+        Check the <em>details.</em>
+      </>
+    ) : step === 3 ? (
+      <>
+        Your project <em>brief.</em>
+      </>
+    ) : (
+      <>
+        See what <em>changed.</em>
+      </>
+    );
   return (
-    <aside className="journey mb-5">
-      <div className="relative z-10">
-        <div className="font-mono text-xs uppercase tracking-widest text-emerald-200">
-          Project workspace　/　0{step} of 04
-        </div>
-        <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
-          {titles[step - 1]}
-        </h2>
-        <p className="mt-2 max-w-xl text-sm leading-relaxed text-emerald-50">
-          {hints[step - 1]}
+    <aside className="chapter">
+      <div>
+        <h2>{heading}</h2>
+        <p>
+          {step === 2
+            ? open +
+              " of " +
+              count +
+              " decisions need an answer. Check the quotes before you share."
+            : step === 3
+              ? "Edit the scope, export a copy or ask your client to review it."
+              : "Compare the reply with your current brief. You choose what to keep."}
         </p>
       </div>
+      {controls}
       <div className="scene" aria-hidden="true">
         <div className="deck" key={step}>
           {[MessagesSquare, ScanLine, FileText, Check].map((Icon, i) => (

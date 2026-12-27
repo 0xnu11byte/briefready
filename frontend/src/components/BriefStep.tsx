@@ -411,7 +411,7 @@ export function BriefStep({
                   onClick={onNext}
                   className="mt-4 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-bold text-forest-900 shadow-sm transition hover:bg-paper-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-forest-800"
                 >
-                  <span>Go to Reply Loop</span>
+                  <span>Continue to client reply</span>
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>

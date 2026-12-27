@@ -1,9 +1,22 @@
 "use client";
 
-import { FileCheck2, RotateCcw, ShieldCheck, Sparkles, WifiOff } from "lucide-react";
+import {
+  Volume2,
+  VolumeX,
+  Plus,
+  CirclePlay,
+  Pause,
+  Play,
+  WifiOff,
+} from "lucide-react";
 import type { AnalysisMode } from "@/lib/types";
 
 interface HeaderProps {
+  sound: boolean;
+  toggleSound: () => void;
+  paused: boolean;
+  toggle: () => void;
+  projects: React.ReactNode;
   mode: AnalysisMode;
   onModeChange: (mode: AnalysisMode) => void;
   aiConfigured: boolean | null;
@@ -14,6 +27,11 @@ interface HeaderProps {
 }
 
 export function Header({
+  sound,
+  toggleSound,
+  projects,
+  paused,
+  toggle,
   mode,
   onModeChange,
   aiConfigured,
@@ -23,100 +41,69 @@ export function Header({
   hasResults,
 }: HeaderProps) {
   return (
-    <header className="relative z-30 border-b lg:sticky lg:top-0 border-paper-300/90 bg-paper-50/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-        {/* Brand */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest-700 text-paper-50 shadow-sm">
-            <FileCheck2 className="h-5 w-5" aria-hidden="true" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="font-display text-lg font-extrabold tracking-tight text-forest-800 sm:text-xl">
-                BriefReady
-              </h1>
-              <span className="hidden rounded-full border border-forest-200 bg-forest-50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-forest-700 sm:inline-block">
-                Evidence-backed
-              </span>
-            </div>
-            <p className="text-xs text-ink-500 sm:text-sm">
-              Turn incomplete client requests into clear, editable briefs.
-            </p>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          {/* Mode Toggle Switch */}
-          <div
-            role="group"
+    <header className="mast">
+      <h1>
+        <svg
+          aria-hidden="true"
+          width="39"
+          height="39"
+          viewBox="0 0 44 44"
+          fill="none"
+        >
+          <path d="M2 17 42 3 18 25Z" fill="#effffe" />
+          <path d="M42 3 31 40 18 25Z" fill="#77efcf" />
+          <path d="M15 23 42 3 19 26 13 35Z" fill="#39b492" />
+          <path d="M13 35 19 26 23 31Z" fill="#b6f7e8" />
+        </svg>
+        BriefReady
+      </h1>
+      <div className="mast-actions">
+        {backendReachable === false && (
+          <span role="status" title="Server unavailable">
+            <WifiOff size={18} />
+          </span>
+        )}
+        {aiConfigured && (
+          <select
+            className="mode"
             aria-label="Analysis mode"
-            className="inline-flex items-center rounded-xl border border-paper-300 bg-white p-1 shadow-sm"
+            value={mode}
+            onChange={(e) => onModeChange(e.target.value as AnalysisMode)}
           >
-            <button
-              type="button"
-              onClick={() => onModeChange("hybrid")}
-              aria-pressed={mode === "hybrid"}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-1 ${
-                mode === "hybrid"
-                  ? "bg-forest-700 text-white shadow-sm"
-                  : "text-ink-700 hover:bg-paper-100"
-              }`}
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Use AI</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onModeChange("rules_only")}
-              aria-pressed={mode === "rules_only"}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-1 ${
-                mode === "rules_only"
-                  ? "bg-forest-700 text-white shadow-sm"
-                  : "text-ink-700 hover:bg-paper-100"
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Rules only</span>
-            </button>
-          </div>
-
-          {aiConfigured === false && mode === "hybrid" && (
-            <span className="inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-900">
-              AI key not set · falls back to Rules-Only
-            </span>
-          )}
-
-          {backendReachable === false && (
-            <span
-              role="status"
-              className="inline-flex items-center gap-1 rounded-full border border-rose-300 bg-rose-50 px-2.5 py-1 text-[11px] font-medium text-rose-900"
-            >
-              <WifiOff className="h-3 w-3" aria-hidden="true" />
-              API not reachable yet
-            </span>
-          )}
-
-          <button
-            type="button"
-            onClick={onLoadSample}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-forest-200 bg-forest-50 px-3 py-2 text-xs font-semibold text-forest-800 transition hover:bg-forest-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-1"
-          >
-            Try an example
+            <option value="rules_only">Rules only</option>
+            <option value="hybrid">Use AI</option>
+          </select>
+        )}
+        {projects}
+        {hasResults ? (
+          <button onClick={onReset} aria-label="Start over with a new request">
+            <Plus size={17} />
+            New
           </button>
-
-          {hasResults && (
-            <button
-              type="button"
-              onClick={onReset}
-              aria-label="Start over with a new request"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-paper-300 bg-white px-3 py-2 text-xs font-medium text-ink-700 transition hover:bg-paper-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 focus-visible:ring-offset-1"
-            >
-              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>New</span>
-            </button>
-          )}
-        </div>
+        ) : (
+          <button onClick={onLoadSample} aria-label="Guided example">
+            <CirclePlay size={17} />
+            <span>Guided example</span>
+          </button>
+        )}
+        <button
+          className="tone-switch"
+          type="button"
+          aria-label="Sound effects"
+          aria-pressed={sound}
+          title={sound ? "Mute sound effects" : "Enable soft sound effects"}
+          onClick={toggleSound}
+        >
+          {sound ? <Volume2 size={17} /> : <VolumeX size={17} />}
+        </button>
+        <button
+          className="motion"
+          onClick={toggle}
+          title={paused ? "Play motion" : "Pause motion"}
+          aria-label={paused ? "Play motion" : "Pause motion"}
+        >
+          {paused ? <Play size={15} /> : <Pause size={15} />}
+        </button>
       </div>
     </header>
   );

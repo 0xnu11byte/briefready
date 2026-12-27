@@ -58,8 +58,8 @@ jobs:
         run: cd frontend && npm run build
       - name: Start servers
         run: |
-          (cd backend && uvicorn main:app --port 8000 &)
+          (cd backend && RATE_LIMIT_PER_MINUTE=500 uvicorn main:app --port 8000 &)
           (cd frontend && npm start -- -p 3000 &)
-          npx --yes wait-on http://localhost:8000/health http://localhost:3000
+          npx --yes wait-on http-get://localhost:8000/health http-get://localhost:3000
       - name: Playwright
-        run: cd frontend && npx playwright test
+        run: cd frontend && npx playwright test --workers=2

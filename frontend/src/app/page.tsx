@@ -9,9 +9,14 @@ import {
   type LogEntry,
   type Proposal,
 } from "@/lib/changeReview";
+import { useProjects, Handoff, type Draft } from "@/components/Workspace";
 import { Journey, ScopeGuide } from "@/components/ScopeGuide";
 import { mergeOutput, type Output } from "@/lib/merge";
 import { BriefStep } from "@/components/BriefStep";
+import { Aura } from "@/components/Aura";
+import { useAuroraSound } from "@/lib/auroraSound";
+import { Sky } from "@/components/Sky";
+import { Coffee, ShieldCheck, Languages } from "lucide-react";
 import { Header } from "@/components/Header";
 import { MaskStep } from "@/components/MaskStep";
 import { ReplyStep } from "@/components/ReplyStep";
@@ -44,6 +49,19 @@ import type {
 } from "@/lib/types";
 
 export default function BriefReadyPage() {
+  const { sound, toggleSound, ping } = useAuroraSound();
+  const [paused, pause] = useState(false);
+  useEffect(() => {
+    try {
+      pause(localStorage.getItem("br-motion") === "off");
+    } catch {}
+  }, []);
+  function toggle() {
+    pause(!paused);
+    try {
+      localStorage.setItem("br-motion", paused ? "on" : "off");
+    } catch {}
+  }
   // Navigation & global controls
   const [currentStep, setCurrentStep] = useState<WorkflowStep>(1);
   const [maxUnlockedStep, setMaxUnlockedStep] = useState<WorkflowStep>(1);
@@ -95,8 +113,59 @@ export default function BriefReadyPage() {
   const initial = useRef<Decision[]>([]);
   const baseline = useRef<Output | null>(null);
   const [saving, setSaving] = useState(false);
-  const busy = saving || isAnalysing || isReconciling;
+  const [delivering, setDelivering] = useState(false);
+  const busy = delivering || saving || isAnalysing || isReconciling;
 
+  const [terms, setTerms] = useState({ cost: "", time: "" });
+  const [tour, setTour] = useState(false);
+  const draft: Draft | null =
+    brief && readiness && baseline.current
+      ? {
+          brief,
+          questions,
+          modeUsed,
+          terms,
+          log,
+          maskedText,
+          projectType,
+          decisions,
+          readiness,
+          dependencyMap,
+          notAssessed,
+          initial: initial.current,
+          baseline: {
+            brief: baseline.current.brief,
+            questions: baseline.current.questions,
+          },
+          replyTexts,
+          replyNotAssessed,
+          changes,
+        }
+      : null;
+  const workspace = useProjects(draft, (d) => {
+    handleReset();
+    setModeUsed(d.modeUsed);
+    setRawText(d.maskedText);
+    setMaskedText(d.maskedText);
+    setMaskPreviewOpen(true);
+    setBrief(d.brief);
+    setQuestions(d.questions);
+    setTerms(d.terms);
+    setLog(d.log);
+    setProjectType(d.projectType);
+    setDecisions(d.decisions);
+    setReadiness(d.readiness);
+    setDependencyMap(d.dependencyMap);
+    setNotAssessed(d.notAssessed);
+    initial.current = d.initial;
+    baseline.current = d.baseline;
+    setReplyTexts(d.replyTexts);
+    setReplyNotAssessed(d.replyNotAssessed);
+    setChanges(d.changes);
+    setCurrentStep(3);
+    setMaxUnlockedStep(4);
+    showToast("Saved project opened.");
+  });
   function applyOutput(next: Output) {
     const output =
       baseline.current && brief
@@ -179,6 +248,7 @@ export default function BriefReadyPage() {
       "Sample cafe request loaded. Review masked text and click Analyse.",
       "info",
     );
+    return true;
   }
 
   function handleLoadMaskingSample() {
@@ -258,10 +328,11 @@ export default function BriefReadyPage() {
 
       setMaxUnlockedStep(4);
       setCurrentStep(2);
+      ping();
       showToast(
         response.mode_used === "hybrid"
           ? "Request analysed and verified in Hybrid Mode."
-          : "Request analysed and verified in Rules-Only Mode.",
+          : "Review ready. Check the highlighted details.",
         "success",
       );
     } catch (err) {
@@ -320,12 +391,13 @@ export default function BriefReadyPage() {
       const items = review(decisions, initial.current, res);
       if (!items.length) {
         setReconcileError(
-          "No decision changed. Try a more specific reply or edit a decision in Verify Scope. " +
+          "No decision changed. Try one decision per sentence or edit it in Review. " +
             (res.not_assessed || []).join(" "),
         );
         return;
       }
       setPending({ items, result: res, reply: maskedReply });
+      ping();
       window.scrollTo({ top: 0 });
     } catch (err) {
       setReconcileError(
@@ -368,13 +440,17 @@ export default function BriefReadyPage() {
         (c) => !choices[c.decision_id] || choices[c.decision_id] === "apply",
       );
       setChanges(changes);
+      ping();
       setPending(null);
       setRawReply("");
       setReconcileNotice(
         result.ai_notice ||
           "Only accepted changes were applied. See the decision log for other choices.",
       );
-      showToast("Review saved in this session.", "success");
+      showToast(
+        "Changes reviewed. Open Your brief to see the result.",
+        "success",
+      );
       window.scrollTo({ top: 0 });
     } catch {
       setReconcileError(
@@ -386,6 +462,9 @@ export default function BriefReadyPage() {
   }
 
   function handleReset() {
+    workspace.detach();
+    setTour(false);
+    setTerms({ cost: "", time: "" });
     baseline.current = null;
     initial.current = [];
     setPending(null);
@@ -417,22 +496,72 @@ export default function BriefReadyPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div
+      className={
+        "studio " +
+        (currentStep === 1 ? "welcome" : "working") +
+        (paused ? " paused" : "")
+      }
+    >
+      <Sky paused={paused} />
       <div inert={busy} className="contents">
+        {workspace.dashboard}
+        <Aura
+          key={[currentStep, maskPreviewOpen, !!pending].join("-")}
+          stage={
+            pending
+              ? "changes"
+              : currentStep === 1
+                ? maskPreviewOpen
+                  ? "preview"
+                  : "message"
+                : currentStep === 2
+                  ? "review"
+                  : currentStep === 3
+                    ? "brief"
+                    : "reply"
+          }
+          draft={draft}
+          pending={pending?.items}
+          hasInput={!!rawText.trim() && rawText.length <= 10000}
+          hasReply={!!rawReply.trim()}
+          ai={mode === "hybrid" && aiConfigured === true}
+          go={setCurrentStep}
+          sample={() => {
+            if (
+              !brief &&
+              rawText.trim() &&
+              !window.confirm("Replace this message with the example?")
+            )
+              return;
+            if (handleLoadSample()) setTour(true);
+          }}
+          preview={handlePreviewMask}
+          analyse={() => void runAnalyse()}
+          compare={() =>
+            void handleReconcile(maskSensitiveText(rawReply).maskedText)
+          }
+          save={() => workspace.save(true)}
+          ping={ping}
+        />
         <Header
+          sound={sound}
+          toggleSound={toggleSound}
+          paused={paused}
+          toggle={toggle}
+          projects={pending ? null : workspace.button}
           mode={mode}
           onModeChange={setMode}
           aiConfigured={aiConfigured}
           backendReachable={backendReachable}
-          onLoadSample={handleLoadSample}
+          onLoadSample={() => {
+            if (handleLoadSample()) setTour(true);
+          }}
           onReset={invalidate}
           hasResults={decisions.length > 0}
         />
 
-        <main
-          id="main-content"
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8"
-        >
+        <main id="main-content" className="studio-main">
           <Stepper
             currentStep={currentStep}
             maxUnlockedStep={maxUnlockedStep}
@@ -445,16 +574,60 @@ export default function BriefReadyPage() {
             }}
           />
 
-          <Journey
-            step={currentStep}
-            count={decisions.length}
-            preview={maskPreviewOpen}
-            open={
-              decisions.filter(
-                (d) => d.status === "Unclear" || d.status === "Missing",
-              ).length
-            }
-          />
+          {currentStep === 1 && workspace.control}
+          {tour && (
+            <div className="guide">
+              <span>
+                <b>Guided café example · </b>
+                {pending
+                  ? "Choose one action for each change. Nothing is applied until you confirm."
+                  : [
+                      "Check the masked text below and choose Analyse Request.",
+                      "Look for Booking method. Click the row to see why it needs an answer, then open your brief.",
+                      "Edit the draft and copy the questions. Open Add client reply when you have an answer.",
+                      "Load Sample Reply and choose Check changes.",
+                    ][currentStep - 1]}
+              </span>
+              <button className="action" onClick={() => setTour(false)}>
+                End guide
+              </button>
+            </div>
+          )}
+          {currentStep === 1 ? (
+            <div className="opening">
+              <h2>
+                From chat to <em>clarity.</em>
+              </h2>
+              <p>
+                Turn a client message into a project brief, checklist and
+                questions.
+              </p>
+            </div>
+          ) : (
+            <Journey
+              key={currentStep}
+              step={currentStep}
+              count={decisions.length}
+              controls={!pending && workspace.control}
+              open={
+                decisions.filter(
+                  (d) => d.status === "Unclear" || d.status === "Missing",
+                ).length
+              }
+            />
+          )}
+          {currentStep === 3 && draft && (
+            <Handoff
+              draft={draft}
+              setLocked={setDelivering}
+              workspace={workspace}
+              update={setTerms}
+              reply={(note) => {
+                setRawReply(note);
+                setCurrentStep(4);
+              }}
+            />
+          )}
           {currentStep === 3 && (
             <ScopeGuide
               key={JSON.stringify([questions, mode])}
@@ -465,40 +638,6 @@ export default function BriefReadyPage() {
           )}
 
           {currentStep >= 3 && !pending && <ChangeLog entries={log} />}
-          {currentStep === 1 && (
-            <div className="mb-4 rounded-xl bg-white p-4 text-sm shadow-card">
-              <b>English · हिन्दी · Hinglish</b> — Write one decision per
-              sentence. Common phrases are mapped to English. Check the original
-              quotes before sharing.
-              <div className="mt-2 flex flex-wrap gap-3">
-                {[
-                  [
-                    "हिन्दी उदाहरण",
-                    "हमें पाँच पेज की वेबसाइट चाहिए। मेन्यू चाहिए। ऑनलाइन भुगतान नहीं चाहिए। जल्दी लॉन्च करें।",
-                  ],
-                  [
-                    "Hinglish sample",
-                    "Hume paanch pages ki website chahiye. Menu bhi chahiye. Online payment nahi chahiye. Content hum denge.",
-                  ],
-                ].map(([label, value]) => (
-                  <button
-                    key={label}
-                    className="rounded-lg bg-forest-50 px-3 py-2 font-semibold text-forest-800"
-                    onClick={() => {
-                      if (!invalidate()) return;
-                      setRawText(value);
-                      setProjectType("website");
-                      setMaskedText(value);
-                      setReplacements([]);
-                      setMaskPreviewOpen(true);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
           {currentStep === 1 && (
             <MaskStep
               rawText={rawText}
@@ -515,8 +654,7 @@ export default function BriefReadyPage() {
                   setProjectType(value);
               }}
               mode={mode}
-              onLoadSample={handleLoadSample}
-              onLoadMaskingSample={handleLoadMaskingSample}
+
               maskPreviewOpen={maskPreviewOpen}
               maskedText={maskedText}
               onMaskedTextChange={(value) => {
@@ -540,6 +678,50 @@ export default function BriefReadyPage() {
             />
           )}
 
+          {currentStep === 1 && (
+            <div className="examples">
+              <span>Try a sample</span>
+              <div>
+                <button aria-label="Cafe sample" onClick={handleLoadSample}>
+                  <Coffee size={15} />
+                  Café website
+                </button>
+                {[
+                  [
+                    "हिन्दी उदाहरण",
+                    "हमें पाँच पेज की वेबसाइट चाहिए। मेन्यू चाहिए। ऑनलाइन भुगतान नहीं चाहिए। जल्दी लॉन्च करें।",
+                  ],
+                  [
+                    "Hinglish sample",
+                    "Hume paanch pages ki website chahiye. Menu bhi chahiye. Online payment nahi chahiye. Content hum denge.",
+                  ],
+                ].map(([label, value]) => (
+                  <button
+                    key={label}
+                    aria-label={label}
+                    onClick={() => {
+                      if (!invalidate()) return;
+                      setRawText(value);
+                      setProjectType("website");
+                      setMaskedText(value);
+                      setReplacements([]);
+                      setMaskPreviewOpen(true);
+                    }}
+                  >
+                    <Languages size={15} />
+                    {label.split(" ")[0]}
+                  </button>
+                ))}
+                <button
+                  onClick={handleLoadMaskingSample}
+                  aria-label="Sample with email/phone/URL"
+                >
+                  <ShieldCheck size={15} />
+                  Privacy demo
+                </button>
+              </div>
+            </div>
+          )}
           {currentStep === 2 && readiness && (
             <ReviewStep
               maskedText={maskedText}
@@ -583,7 +765,7 @@ export default function BriefReadyPage() {
               onApply={applyReview}
             />
           )}
-          {currentStep === 4 && !pending && (
+          {currentStep === 4 && !pending && !tour && (
             <button
               className="mb-4 rounded-xl bg-forest-50 p-3 text-sm font-semibold text-forest-800"
               onClick={() =>
@@ -617,21 +799,23 @@ export default function BriefReadyPage() {
           )}
         </main>
 
-        <footer className="border-t border-paper-300/80 bg-paper-50/70 py-4 text-center text-xs text-ink-500">
-          BriefReady · No database, no login, session-only browser state · Draft
-          briefs need human review before they are sent
+        <footer className="studio-footer">
+          BriefReady 2.0 · Save on this device by choice · Shared reviews expire
+          in 7 days · Check before sending
         </footer>
       </div>
       {busy && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-forest-800 px-5 py-3 text-sm text-white"
+          className="processing fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-forest-800 px-5 py-3 text-sm text-white"
         >
-          {saving
-            ? "Saving decision…"
-            : isAnalysing
-              ? "Checking the request…"
-              : "Comparing replies…"}
+          {delivering
+            ? "Preparing your copy…"
+            : saving
+              ? "Saving decision…"
+              : isAnalysing
+                ? "Checking the request…"
+                : "Comparing replies…"}
         </div>
       )}
       <Toast toast={toast} onDismiss={() => setToast(null)} />

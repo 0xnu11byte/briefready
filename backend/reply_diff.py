@@ -56,23 +56,73 @@ def reconcile_reply(
         include_missing_defaults=False,
     )
     # A relative increase needs an accepted total. Never use the increment as the total.
-    increment = re.fullmatch(
-        r"(?:please\s+)?(?:add\s+|include\s+|we need\s+)?(\w+)\s+(?:more|additional|extra)\s+pages?[.!]?",
-        reply_text.strip(), re.I,
+    from language_rules import NUMS, MAYBE, NEG
+    from rule_engine import _NUMBER_ALT
+
+    nums = "|".join(NUMS)
+    increments = list(
+        re.finditer(
+            rf"(?<!\w)({_NUMBER_ALT}|{nums})\s+(?:more|additional|extra|aur|और|अतिरिक्त)\s+(?:pages?\b|पेज|पृष्ठ)",
+            reply_text,
+            re.I,
+        )
     )
-    if increment:
-        base = next((d for d in previous_decisions if d.category == "page_count" and d.status == "Confirmed"), None)
+    if increments:
+        base = next(
+            (
+                d
+                for d in previous_decisions
+                if d.category == "page_count" and d.status == "Confirmed"
+            ),
+            None,
+        )
         total = re.fullmatch(r"(\w+) pages?", base.summary, re.I) if base else None
         old = _parse_page_number(total[1]) if total else None
-        delta = _parse_page_number(increment[1])
-        if delta:
-            count = old + delta if old and old + delta <= 100 else None
-            rule_candidates.append(CandidateDecision(
-                category="page_count", title="Page count",
-                summary=_format_page_summary(count) if count else "Confirm the new page total",
+        inc = increments[0]
+        number = inc[1].lower()
+        delta = _parse_page_number(number) or next(
+            (n for n, pattern in enumerate(NUMS, 1) if re.fullmatch(pattern, number)),
+            None,
+        )
+        clause = next(
+            (
+                x.strip()
+                for x in re.split(r"(?<=[.!?।;])\s*|\n+", reply_text)
+                if inc[0] in x
+            ),
+            inc[0],
+        )
+        uncertain = (
+            len(increments) > 1
+            or MAYBE.search(clause)
+            or NEG.search(clause)
+            or re.search(
+                r"\b(?:reduce|remove|less|drop|about|around|approximately)\b|लगभग|हटा",
+                clause,
+                re.I,
+            )
+            or any(x.category == "page_count" for x in rule_candidates)
+        )
+        count = (
+            old + delta
+            if old and delta and not uncertain and old + delta <= 100
+            else None
+        )
+        rule_candidates = [x for x in rule_candidates if x.category != "page_count"]
+        rule_candidates.append(
+            CandidateDecision(
+                category="page_count",
+                title="Page count",
+                summary=(
+                    _format_page_summary(count)
+                    if count
+                    else "Confirm the new page total"
+                ),
                 proposed_status="Confirmed" if count else "Unclear",
-                evidence_quote=reply_text.strip(), is_concrete=bool(count),
-            ))
+                evidence_quote=clause if len(clause) <= 600 else inc[0],
+                is_concrete=bool(count),
+            )
+        )
     verified_reply_rules, rejected = verify_candidates(
         rule_candidates,
         source_text=reply_text,

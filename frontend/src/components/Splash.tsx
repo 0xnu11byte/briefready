@@ -6,7 +6,10 @@ import styles from "./Splash.module.css";
 export function Splash() {
   const [done, setDone] = useState(false);
   useEffect(() => {
-    if (done) return;
+    if(done){try{sessionStorage.setItem("br-intro","shown")}catch{}return}
+    try{
+      if(localStorage.getItem("br-motion")==="off"||sessionStorage.getItem("br-intro")==="shown"){setDone(true);return}
+    }catch{}
     const skip = () => setDone(true);
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       skip();
@@ -51,7 +54,7 @@ export function Splash() {
               </g>
             ))}
             <g className={styles.seal}>
-              <circle cx="221" cy="177" r="31" fill="#bdff84" stroke="#10483e" strokeWidth="5"/>
+              <circle cx="221" cy="177" r="31" fill="#88f2d4" stroke="#10483e" strokeWidth="5"/>
               <path d="M208 177l9 9 17-19" stroke="#123f37" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round"/>
             </g>
           </g>

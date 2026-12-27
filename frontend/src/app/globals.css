@@ -232,3 +232,198 @@ main textarea {
     padding-left: 10px;
   }
 }
+
+/* Workspace and client review */
+.panel,
+.work-dialog {
+  background: white;
+  color: #163a34;
+  border: 1px solid #d6e2db;
+  box-shadow: 0 8px 32px #13332a09;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 26px);
+  overflow-wrap: anywhere;
+}
+.work-dialog {
+  width: min(94vw, 640px);
+  max-height: 85dvh;
+  margin: auto;
+}
+.work-dialog::backdrop {
+  background: #082e2ec2;
+  backdrop-filter: blur(6px);
+}
+.action {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  background: #fff;
+  color: #125b50;
+  border: 1px solid #c5dbd0;
+  min-height: 38px;
+  border-radius: 12px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.action.primary {
+  color: #fff;
+  background: #096858;
+  border-color: #096858;
+}
+.action:not(:disabled):hover {
+  background: #e2f6ef;
+  color: #0a473d;
+}
+.action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #19866e;
+  outline-offset: 3px;
+}
+summary {
+  cursor: pointer;
+}
+.guide {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 17px;
+  border-radius: 16px;
+  background: #e3f5e6;
+  border: 1px solid #bdddc5;
+  color: #18483f;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+.guide button {
+  flex: none;
+}
+.handoff {
+  background: linear-gradient(116deg, #f5fff9, white 70%);
+  border-color: #99ceba;
+}
+.journey {
+  background:
+    radial-gradient(ellipse at 84% 110%, #166958, transparent 53%),
+    linear-gradient(115deg, #09292a, #0d4240);
+  box-shadow:
+    inset 0 0 0 1px #41938533,
+    0 9px 25px #103c3514;
+}
+.journey:after {
+  content: "";
+  position: absolute;
+  right: -5%;
+  top: -75%;
+  width: 41%;
+  height: 260%;
+  border-radius: 50%;
+  border: 1px solid #b4ffda38;
+  box-shadow:
+    0 0 0 32px #a2ffdb08,
+    0 0 0 65px #a2ffdb08;
+  pointer-events: none;
+}
+.processing {
+  overflow: hidden;
+  min-width: min(320px, 90vw);
+  text-align: center;
+}
+.processing:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #b5ff86, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey:before {
+    animation: lightpass 1.5s ease-out;
+  }
+  @keyframes lightpass {
+    from {
+      transform: translateX(-15%);
+      opacity: 0.1;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .processing:after {
+    animation: scanning 1.2s infinite ease-in-out;
+  }
+  @keyframes scanning {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  .guide,
+  .work-dialog[open],
+  details[open] > article {
+    animation: enterStep 0.3s ease-out;
+  }
+  .action {
+    transition:
+      background 0.22s,
+      color 0.22s;
+  }
+}
+@media (max-width: 639px) {
+  header > div:first-child {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 10px 12px;
+  }
+  header .action {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  header h1 {
+    font-size: 16px !important;
+  }
+  #main-content {
+    padding-top: 12px;
+  }
+  .journey {
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 16px;
+  }
+  .journey p {
+    line-height: 1.42;
+  }
+  .journey:after {
+    opacity: 0.4;
+  }
+  .guide {
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  #step-1-heading {
+    font-size: 19px;
+    line-height: 1.25;
+    margin: 0;
+  }
+  #raw-client-message {
+    font-size: 16px;
+    min-height: 116px;
+  }
+  nav[aria-label="BriefReady workflow steps"] button {
+    min-height: 43px;
+  }
+}
