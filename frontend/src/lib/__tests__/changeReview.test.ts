@@ -68,3 +68,11 @@ test("only explicit approvals enter the brief", () => {
     next[1],
   ]);
 });
+
+test("moving photo sourcing onto the freelancer requires approval", () => {
+  const client: Decision = { ...initial, category: "content_photo_owner",
+    title: "Photo content owner", summary: "Client will provide the photos" };
+  const developer = { ...client, summary: "Developer will provide the photos" };
+  expect(compare(client, developer)[0]).toMatchObject({ conflict: true, extra: true });
+  expect(compare(developer, client)[0]).toMatchObject({ conflict: true, extra: false });
+});

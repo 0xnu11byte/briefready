@@ -85,8 +85,12 @@ export function review(
         (after.category === "page_count" || after.category === "revisions") &&
         count(after) > count(before) &&
         count(before) > 0;
+      // Sourcing photos or writing copy can move work onto the freelancer.
+      const handover = (after.category === "content_photo_owner" || after.category === "content_text_owner")
+        && after.status === "Confirmed" && /^Developer will provide/i.test(after.summary)
+        && !/^Developer will provide/i.test(before?.summary ?? "");
       const extra =
-        after.status !== "Confirmed exclusion" && (newWork || increase);
+        after.status !== "Confirmed exclusion" && (newWork || increase || handover);
       const question = extra
         ? "Can you approve the change to " +
           after.title.toLowerCase() +
