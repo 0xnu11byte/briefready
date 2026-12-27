@@ -6,17 +6,32 @@ import styles from "./Splash.module.css";
 export function Splash() {
   const [done, setDone] = useState(false);
   useEffect(() => {
-    if(done){try{sessionStorage.setItem("br-intro","shown")}catch{}return}
-    try{
-      if(localStorage.getItem("br-motion")==="off"||sessionStorage.getItem("br-intro")==="shown"){setDone(true);return}
-    }catch{}
+    if (done) return;
     const skip = () => setDone(true);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches || location.hash) {
       skip();
       return;
     }
+    try {
+      if (localStorage.getItem("br-motion") === "off") {
+        skip();
+        return;
+      }
+    } catch {
+      // The intro also works when storage is unavailable.
+    }
+    // CSS handles the normal exit. Never trap input if an animation is interrupted.
+    const fallback = window.setTimeout(skip, 3800);
     window.addEventListener("keydown", skip);
-    return () => window.removeEventListener("keydown", skip);
+    window.addEventListener("hashchange", skip);
+    reduced.addEventListener("change", skip);
+    return () => {
+      clearTimeout(fallback);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("hashchange", skip);
+      reduced.removeEventListener("change", skip);
+    };
   }, [done]);
 
   if (done) return null;
@@ -50,7 +65,7 @@ export function Splash() {
             {[104,128,152].map((y,i)=>(
               <g key={y} strokeLinecap="round" strokeLinejoin="round">
                 <path d={`M154 ${y}h${i===2?26:52}`} stroke="#97c9bb" strokeWidth="6"/>
-                <path className={styles.tick} style={{animationDelay:(960+i*130)+"ms"}} pathLength="1" d={`M131 ${y}l4 4 8-9`} stroke="#127562" strokeWidth="4"/>
+                <path className={styles.tick} style={{animationDelay:(1420+i*175)+"ms"}} pathLength="1" d={`M131 ${y}l4 4 8-9`} stroke="#127562" strokeWidth="4"/>
               </g>
             ))}
             <g className={styles.seal}>
@@ -60,7 +75,8 @@ export function Splash() {
           </g>
         </svg>
         <div className={styles.word}>Brief<span>Ready</span></div>
-        <div className={styles.line}>From client message to clear brief</div>
+        <div className={styles.line}>From chat to a clear project brief</div>
+        <div className={styles.progress} />
       </div>
       <small>Tap or press any key to skip</small>
     </div>

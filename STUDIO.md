@@ -4,7 +4,7 @@
 
 Start with the client message. Select Website or Software, type or paste the request, then choose Check privacy. You can also choose the play icon for a guided example. Paste reads the clipboard only when pressed. If clipboard access is denied, paste directly in the field.
 
-Use Needs answers in Review to focus on unclear or missing details. Settled includes confirmed exclusions. Use All to return to the complete list. The pause button stops the moving lights and saves your preference in this browser. System reduced motion is respected. The short introduction plays once per tab and can be skipped.
+Use Needs answers in Review to focus on unclear or missing details. Settled includes confirmed exclusions. Use All to return to the complete list. The pause button stops the moving lights and saves your preference in this browser. System reduced motion is respected. The 3.5-second introduction plays on each standard home page load, including refresh. Tap anywhere or press a key to skip. Pausing motion or enabling reduced motion bypasses it. Client review links and direct film links open without waiting.
 
 The night landscape is original AI-generated artwork, bundled as a local WebP. Light particles are rendered in a decorative canvas. Instrument Serif is bundled via Fontsource under the SIL Open Font License. No new service or API key is needed for the interface.
 
@@ -30,6 +30,10 @@ npm run dev
 ~~~
 
 Open http://localhost:3000. The default backend listens on http://localhost:8000. The application works without an AI key.
+
+## Try a software project
+
+Choose **Software** under the message box to see a stock tracking example. Check how the dashboard, login and CSV export appear alongside the excluded email alerts. A vague launch date still needs an answer. If you already typed a request, edited its privacy preview or entered a reply, you can cancel before a sample replaces it.
 
 ## Give a two-minute demo
 

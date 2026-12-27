@@ -118,3 +118,30 @@ test("first visit shows input and separates extra pages from an added feature", 
   await page.getByRole("button", { name: "Download change report" }).click();
   expect((await file).suggestedFilename()).toBe("BriefReady-Changes.pdf");
 });
+
+test("examples respect typed drafts and cover software projects", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const input = page.locator("#raw-client-message");
+  await input.fill("Keep my own request");
+  await button("Check privacy").click();
+  const preview = page.locator("#approved-masked-text");
+  await preview.fill("My edited preview");
+  page.once("dialog", dialog => dialog.dismiss());
+  await button("Guided example").click();
+  await expect(input).toHaveValue("Keep my own request");
+  await expect(preview).toHaveValue("My edited preview");
+  page.once("dialog", dialog => dialog.accept());
+  await button("Software sample").click();
+  await expect(page.getByLabel("Project type")).toHaveValue("small_software");
+  await expect(preview).toHaveValue(/stock tracking/);
+  await button("Analyse Request").click();
+  await expect(page.locator("table.decisions")).toContainText("Dashboard");
+  await button("Add client reply").click();
+  const reply = page.locator("#client-reply-input");
+  await reply.fill("Please keep my reply.");
+  page.once("dialog", dialog => dialog.dismiss());
+  await button("Load Sample Reply").click();
+  await expect(reply).toHaveValue("Please keep my reply.");
+});
