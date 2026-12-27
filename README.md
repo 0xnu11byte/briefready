@@ -396,7 +396,9 @@ Fixes from a full review of the Round 1 codebase:
 
 ## AI assistance disclosure
 
-Amal Bajpayee recorded the English narration. The animated short uses original programmatic characters, local app captures and an instrumental score generated with OpenAI Sound. Codex assisted with the animation, script and README. The night landscape was generated with AI and the confirmation chime was created with OpenAI Sound. The original project disclosed AI debugging assistance. OpenAI Codex assisted with the project, including frontend implementation, agent logic, state handling, tests, documentation and the animated illustrations. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
+**Film and sound production:** Amal Bajpayee led the production of *A Table for Two*, from the story and animation to the soundtrack and final edit. He recorded the English voiceover and directed the music and sound mix. Codex assisted with the script, animation and audio editing. OpenAI Sound generated the instrumental music and the app's confirmation chime.
+
+**Development and documentation:** The team used OpenAI Codex for implementation, debugging, tests and documentation. We also used AI to create the night landscape. The optional Hybrid Mode uses an external model chosen by the deployer. We did not train or fine-tune a model. The team is responsible for reviewing every change and for the final submission.
 
 Main open-source dependencies: FastAPI, Pydantic, Uvicorn, dateparser, httpx, Next.js, React, Tailwind CSS, lucide-react, pdfmake, docx and Fontsource (Instrument Serif, Inter, Plus Jakarta Sans and JetBrains Mono, all under the SIL Open Font License). Check each project's licence before redistribution.
 
