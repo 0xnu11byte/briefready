@@ -1,77 +1,142 @@
-# BriefReady 2.0 · Aurora
+<a href="https://briefready-mocha-tau.vercel.app/#cafe-film" aria-label="Watch A Table for Two"><picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/hdr.webp">
+  <img width="100%" src="docs/table/hdr.gif" alt="BriefReady · From chat to clarity.">
+</picture></a>
 
-**A café owner asks for “a way to book tables”. Would you quote for a form or a live reservation system?**
+<div align="center">
 
-BriefReady helps freelancers and small teams turn a client message into an editable project brief. Check the exact words, ask about the gaps and agree on extra work before adding it to the estimate.
+**[▶ Watch A Table for Two · 90 seconds](https://briefready-mocha-tau.vercel.app/#cafe-film)　 · 　[Try BriefReady](https://briefready-mocha-tau.vercel.app)**
 
-[Run locally](#run-it-locally) · [Windows setup](STUDIO.md#run-locally-on-windows) · [Hosted site](https://briefready-mocha-tau.vercel.app) · [Tests](#tests) · [Deployment](#deploy-render--vercel)
+[Film file](frontend/public/cafe-story.mp4) · [English captions](frontend/public/cafe-story.vtt) · [Architecture](#architecture) · [Tests](#tests) · [Local setup](#run-it-locally)
 
-![A guided café project moves from message and privacy preview to evidence, Aura and the editable brief](docs/aurora/tour.gif)
+</div>
 
-[Still image](docs/aurora/home-desktop.webp) · [Mobile view](docs/aurora/aura-mobile.webp) · [Original illustrated story](docs/story/briefready.gif)
+**How much would you charge for a booking button?** Before he can answer, Kabir needs to know what happens after someone clicks it.
 
-The walkthrough uses fictional data on the local build. The hosted site may run an earlier version until both services are updated.
+BriefReady helps freelancers and small teams turn a message into an editable project brief. Confirmed and unclear points show the original wording. Missing decisions become questions for the client.
 
-## One café, two possible quotes
+## 01　A table for two
 
-> We need a modern five-page website for our cafe with a menu and a way to book tables. No online payments.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/opening.webp">
+  <img width="100%" src="docs/table/opening.gif" alt="Café owner Meera asks Kabir for a five-page website with table booking and no online payments. He imagines a request form and a live calendar.">
+</picture>
 
-**1 · Start with the message.** Choose **Guided example** or paste a request in English, Hindi or Hinglish. Check the privacy preview. Common emails, phone numbers and links are masked in the browser. Remove names and confidential details yourself before choosing **Analyse Request**.
+A form takes a name and a phone number. A live calendar needs available time slots and a way to stop double bookings. Meera has asked for **“a way to book tables”**. Both ideas fit.
 
-**2 · Check the evidence.** Open **Booking method** to see the words behind the decision. Five pages are confirmed. Online payments are excluded. The booking method still needs an answer.
+## 02　What did Meera actually say?
 
-![Review with booking evidence highlighted next to the decisions](docs/aurora/2-review-desktop.webp)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/flow.webp">
+  <img width="100%" src="docs/table/flow.gif" alt="The real desktop and mobile walkthrough moves from the message through privacy preview, evidence, Aura, the brief and a changed request.">
+</picture>
 
-**3 · Ask one useful question.** Open **Ask Aura** in the bottom right. Choose **Find gaps**, then **Draft questions**, or type “Client se kya poochu?” Edit the draft before copying it.
+Kabir pastes the message and checks the privacy preview. He selects **Booking method**. The original sentence lights up beside the decision.
 
-> Should the form send a request to your staff, or should customers see available slots and book instantly?
+**Five pages** are confirmed. **Online payments** are excluded. **How to book** is still open.
 
-![Aura drafting a follow-up for the café](docs/aurora/aura-desktop.webp)
+<details>
+<summary>Open the desktop and mobile screenshots</summary>
 
-**4 · Save the agreement.** Open **Your brief**, check the deliverables and edit the questions. Save a project on this device and keep a version before sharing. Download PDF or Word, or create a seven-day review link. Anyone with that link can read the shared copy and respond once. You decide which changes to apply.
+[Desktop workspace](docs/aurora/home-desktop.webp) · [Evidence](docs/aurora/2-review-desktop.webp) · [Aura](docs/aurora/aura-desktop.webp) · [Change review](docs/aurora/4-reply-desktop.webp)
 
-## What if the client changes the plan?
+<p align="center">
+<img src="docs/table/message.webp" width="31%" alt="Mobile request input">
+<img src="docs/table/review.webp" width="31%" alt="Mobile review and readiness check">
+<img src="docs/table/brief.webp" width="31%" alt="Mobile brief with PDF and Word exports">
+</p>
 
-Start a new example with **हिन्दी**, analyse the preview and open **Add client reply**. Choose **Try a conflicting reply with extra work** and **Check changes**.
+[Mobile privacy preview](docs/table/preview.webp) · [Ask Aura on mobile](docs/aurora/aura-mobile.webp) · [Mobile change review](docs/table/reply.webp)
 
-![Hindi and Hinglish quotes compared side by side for payments and page count](docs/aurora/4-reply-desktop.webp)
+</details>
 
-| Change | What to check |
-| --- | --- |
-| Five pages become “Ab teen pages karo” | Compare both quotes. Keep the earlier count or use the revised one after confirmation. |
-| The client now wants Stripe | Check the payment exclusion and agree on cost and delivery impact before accepting extra work. |
-| A dashboard appears in the reply | Ask the client for approval. Pending work stays out of confirmed deliverables. |
+## 03　One question saves a calendar
 
-The brief uses English labels and keeps the original evidence. Rules cover common phrases. Verify unusual wording and any text marked **Not assessed**.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/ask.webp">
+  <img width="100%" src="docs/table/ask.gif" alt="Kabir asks Aura for a draft. Meera says a form is enough and staff will call to confirm.">
+</picture>
 
-## Aura, motion and sound
+> **Kabir**　Should guests book instantly, or will your team call them back?
+>
+> **Meera**　Just a form, please. We'll call to confirm.
 
-- **Guide** · Get the next step, summarise scope, check conflicts or prepare a follow-up. Saving and PDF export require a click. Aura cannot send messages or approve work.
-- **Optional AI** · Local commands work without a key. In AI mode the guide sends a masked question and current step for action selection. Project analysis separately sends the approved preview to the configured provider.
-- **Aurora** · Skip the intro, pause the lights or use reduced motion. The speaker enables a soft confirmation sound. It starts muted and remembers your choice in this browser.
+Kabir edits Aura's draft and sends it himself. One answer takes the live calendar off his estimate.
 
-[Full walkthrough, privacy limits and storage setup](STUDIO.md) · [Round 3 examples](ROUND3.md)
+## 04　“Just one more change…”
 
-## How it works
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/twist.webp">
+  <img width="100%" src="docs/table/twist.gif" alt="Meera asks for three pages and Stripe. BriefReady separates the page-count conflict from extra payment work.">
+</picture>
+
+“Ab teen pages karo. Stripe bhi add kar do.”
+
+*Make it three pages now. Add Stripe too.*
+
+**Five pages → three** changes a decision. **No payments → Stripe** brings extra work. Kabir compares both messages, checks the cost and asks before adding anything.
+
+Meera chooses three pages. Payments can wait.
+
+## 05　Finally, a confirmed booking
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/table/final.webp">
+  <img width="100%" src="docs/table/final.gif" alt="Meera and Kabir share coffee. A table for two is confirmed.">
+</picture>
+
+Kabir saves a version and sends the updated brief for review. The café gets its booking form. The calendar stays off the list. And the two of them finally get a coffee.
+
+---
+
+### Try it in the workspace
+
+1. Choose **Guided example**, check the masked text and select **Analyse Request**. Open **Booking method** to inspect the quote.
+2. Select **Ask Aura → Find gaps → Draft questions**. Try “Client se kya poochu?” Edit the text before copying it.
+3. To reproduce the change scene, start a fresh **हिन्दी** example. Analyse it and open **Add client reply → Try a conflicting reply with extra work → Check changes**. Review each proposal before applying it.
+4. Open **Your brief**, save a version and download a PDF or Word file. A seven-day review link lets anyone with the link read that copy and respond once.
+
+The characters and dialogue are fictional. The app captures use two built-in examples from the local build. The hosted site may differ. [Read the story without animation](docs/table/quiet.md) or [open the original illustrated version](docs/story/briefready.gif).
+
+<details>
+<summary>What stays local, what gets sent, and how Aura works</summary>
+
+- The browser masks common emails, phone numbers and links. Remove names and confidential details yourself. The approved preview goes to FastAPI. English, Hindi and Hinglish rules cover common phrases. Check the original quotes and unassessed text.
+- Projects and versions stay in this browser. A review link uploads the shared copy to the API. Revoke access when you are done.
+- Local guidance works without a model key. In AI mode, Aura sends a masked question and current step for action selection. Project analysis separately sends the approved preview to the provider. Aura cannot send messages or approve work.
+- Skip the intro, pause the lights or use reduced motion. Sound starts muted. Use the speaker to enable a quiet chime.
+
+[Storage, setup and limitations](STUDIO.md) · [Round 3 examples](ROUND3.md)
+
+</details>
+
+## Architecture
+
+The browser prepares a privacy preview. FastAPI checks the request against the client's words. The freelancer decides what enters the brief.
 
 ```mermaid
 flowchart TD
-    A["Preview in the browser"] --> B["FastAPI analysis"]
-    B --> C["Rules"]
-    B -->|Opt in| D["AI proposals"]
-    C --> E["Check evidence"]
-    D --> E
-    E --> F["Review decisions and edit brief"]
-    F --> G["Prioritise open questions"]
-    G --> H["Review and copy manually"]
-    H -->|Paste a reply| I["Compare decisions and keep history"]
-    I --> F
+  A["Next.js · privacy preview"] -->|Reviewed message| B["FastAPI · analysis"]
+  B --> C["Language and scope rules"]
+  B -. Optional .-> D["OpenAI-compatible provider"]
+  C --> E["Evidence checks and decision engine"]
+  D --> E
+  E --> F["Review, questions and editable brief"]
+  F -->|Save or export| G["Browser storage · PDF · Word"]
+  F -->|Share one copy| H["Review API · SQLite"]
+  H -->|Client feedback| I["Compare with earlier decisions"]
+  F -->|Pasted reply| I
+  I -->|User chooses changes| F
 ```
 
-- [Verification](backend/verification_gate.py) checks quotes against the message. A matching quote still needs human interpretation.
-- [Scope agent](backend/scope_agent.py) ranks existing topics. In AI mode the ranking request contains topic categories, critical flags and the goal. The separate extraction step can send approved text to the provider. Invalid rankings fall back to rules.
-- [Reply comparison](backend/reply_diff.py) records earlier decisions. The [browser merge](frontend/src/lib/merge.ts) retains local edits where the underlying evidence and generated wording are unchanged.
-- [Review notes](REVIEW.md) cover the demo, limitations, testing plan and rollout. Use **Save project** for local recovery.
+| What to test | Design choice | Implementation |
+| --- | --- | --- |
+| The client changes five pages to three | Show both statements and wait for a decision. | [Reply comparison](backend/reply_diff.py) · [Resolution](frontend/src/lib/changeReview.ts) |
+| The client adds online payments | Flag extra work and affected decisions. The freelancer enters cost and timing. | [Change review](frontend/src/components/ChangeReview.tsx) |
+| The client switches languages | Match common English, Hindi and Hinglish phrases and keep the original quotes visible. | [Language rules](backend/language_rules.py) |
+| The AI service is unavailable | Fall back to rules. A matching quote still needs human interpretation. | [Evidence checks](backend/verification_gate.py) · [Aura](backend/scope_agent.py) |
+
+**Storage.** A project stays in the browser where it was saved. Shared copies go into the review database only when a user creates a link. The API host needs persistent storage to keep links working across restarts. [Deployment notes](STUDIO.md#data-and-deployment)
 
 <details>
 <summary><strong>Round 1 commitments and the code behind them</strong></summary>
@@ -164,7 +229,7 @@ Local release checks used synthetic requests and a mock provider for AI tests. S
 | Backend | `python -m pytest -q` in the backend environment | 83 passed |
 | Frontend | `npm test` | 29 passed |
 | TypeScript and production build | `npm run typecheck` then `npm run build` | Passed |
-| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 25 passed, one desktop keyboard check skipped on mobile |
+| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 27 passed, one desktop keyboard check skipped on mobile |
 
 ## Evaluation
 
@@ -299,8 +364,8 @@ Fixes from a full review of the Round 1 codebase:
 
 ## AI assistance disclosure
 
-The night landscape was generated with AI and the confirmation chime was created with OpenAI Sound. The original project disclosed AI debugging assistance. OpenAI Codex assisted with the project, including frontend implementation, agent logic, state handling, tests, documentation and the animated illustrations. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
+Amal Bajpayee recorded the English narration. The animated short uses original programmatic characters, local app captures and an instrumental score generated with OpenAI Sound. Codex assisted with the animation, script and README. The night landscape was generated with AI and the confirmation chime was created with OpenAI Sound. The original project disclosed AI debugging assistance. OpenAI Codex assisted with the project, including frontend implementation, agent logic, state handling, tests, documentation and the animated illustrations. The optional Hybrid Mode calls an external model chosen by whoever deploys it; no model is trained or fine-tuned. The team is responsible for reviewing every change and for the final submission.
 
 Main open-source dependencies: FastAPI, Pydantic, Uvicorn, dateparser, httpx, Next.js, React, Tailwind CSS, lucide-react, pdfmake, docx and Fontsource (Instrument Serif, Inter, Plus Jakarta Sans and JetBrains Mono, all under the SIL Open Font License). Check each project's licence before redistribution.
 
-The café illustrations use lettering from Space Grotesk, DM Sans and Fraunces. The main story stays readable with reduced motion enabled.
+The café illustrations use lettering from Space Grotesk, DM Sans and Fraunces. A [still edition](docs/table/quiet.md) is available for readers who prefer less motion.

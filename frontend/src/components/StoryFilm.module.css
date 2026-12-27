@@ -1,0 +1,21 @@
+.watch, .bar button {
+  display:inline-flex; align-items:center; justify-content:center;
+  gap:10px; border:1px solid #8de3cc85; border-radius:32px;
+  color:#b7ffe9; background:#062732e6; font-size:14px; font-weight:600;
+  padding:9px 16px; min-height:40px; cursor:pointer;
+}
+.watch { margin-top:15px; box-shadow:0 3px 18px #00151945; }
+.watch span { color:#fff1cf; border-left:1px solid #83b5aa88; padding-left:10px; }
+.watch:hover, .bar button:hover { background:#154f54; }
+.frame {
+  width:min(94vw,960px); max-height:94dvh; margin:auto; padding:0;
+  background:#081f2c; color:#fff6de; border:1px solid #75c3b07d;
+  border-radius:20px; text-align:left; text-shadow:none;
+}
+.frame::backdrop { background:#010b15dc; backdrop-filter:blur(6px); }
+.frame video { display:block; width:100%; aspect-ratio:16/9; max-height:calc(94dvh - 144px); background:#020d16; }
+.bar { padding:12px 18px; display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+.bar strong { font:italic 30px 'Instrument Serif', Georgia, serif; }
+.bar button { padding:8px 12px; }
+.bar a { color:#aceadf; text-decoration:underline; font-size:14px; }
+@media(max-width:450px){.bar{padding:10px}.bar a,.bar button{font-size:12px}}
