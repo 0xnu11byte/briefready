@@ -1,3 +1,4 @@
+import { Compare } from "./Clarity";
 import { useEffect, useState, useRef } from "react";
 import {
   analyseMessage,
@@ -22,7 +23,21 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
     [slides, load] = useState<string[][]>([]),
     [err, error] = useState(""),
     [keep, choose] = useState(true);
+  const [ask, question] = useState("");
   const seq = useRef(0);
+  const launch = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const check = () => {
+      if (location.hash === "#demo" && !modal.current?.open)
+        launch.current?.click();
+    };
+    const timer = setTimeout(check, 0);
+    window.addEventListener("hashchange", check);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener("hashchange", check);
+    };
+  }, []);
   const titles = [
     "A message from Meera",
     "Check before sharing",
@@ -39,6 +54,7 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
     set(!paused && !matchMedia("(prefers-reduced-motion: reduce)").matches);
     error("");
     load([]);
+    question("");
     choose(true);
     modal.current?.showModal();
     try {
@@ -113,7 +129,7 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
   const waiting = step >= 2 && !slides.length;
   useEffect(() => {
     if (!play || step === 7 || waiting) return;
-    const timer = setTimeout(() => go(step + 1), 8000);
+    const timer = setTimeout(() => go(step + 1), step === 6 ? 12000 : 8000);
     return () => clearTimeout(timer);
   }, [step, play, waiting]);
   return (
@@ -124,13 +140,19 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
       >
         Start with your message
       </button>
-      <button className="vlaunch" onClick={start}>
-        ▶ Explore in 60 seconds
+      <button className="vlaunch" ref={launch} onClick={start}>
+        Explore in 60 seconds →
       </button>
       <dialog
         className="vmodal"
         ref={modal}
         onClose={() => {
+          if (location.hash === "#demo")
+            window.history.replaceState(
+              null,
+              "",
+              location.pathname + location.search,
+            );
           seq.current++;
           set(false);
         }}
@@ -138,7 +160,70 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
         <div className="v3">
           <small>LIVE DEMO · {step + 1} / 8 · Fictional data only</small>
           <progress max={8} value={step + 1} />
-          <h2>{titles[step]}</h2>
+          <div className="scene4" key={step}>
+            <svg width="62" height="62" viewBox="0 0 72 72" aria-hidden>
+              <circle cx="36" cy="36" r="35" fill="#ffdea4" />
+              <path
+                d="M7 60 Q17 40 17 25 Q20 0 46 10 Q60 14 57 36 L65 60Z"
+                fill="#412e36"
+              />
+              <path d="M13 65Q35 38 59 65Q36 79 13 65" fill="#008574" />
+              <ellipse cx="36" cy="34" rx="17" ry="19" fill="#ce8052" />
+              <path
+                d="M17 36 Q17 6 37 10 Q55 10 56 31 L39 20 Q33 30 17 36"
+                fill="#412e36"
+              />
+              <circle cx="30" cy="35" r="1.8" />
+              <circle cx="44" cy="35" r="1.8" />
+              <path
+                d="M32 42Q38 47 42 41"
+                fill="none"
+                stroke="#572c27"
+                strokeWidth="2"
+              />
+            </svg>
+            <h2>{titles[step]}</h2>
+          </div>
+          {step === 3 && !waiting && !err && (
+            <div className="choice4">
+              <b>Which question would you send first?</b>
+              <div>
+                <button
+                  aria-pressed={ask === "form"}
+                  onClick={() => {
+                    set(false);
+                    question("form");
+                  }}
+                >
+                  Form or instant booking?
+                </button>
+                <button
+                  aria-pressed={ask === "colour"}
+                  onClick={() => {
+                    set(false);
+                    question("colour");
+                  }}
+                >
+                  Which colour?
+                </button>
+              </div>
+              {ask && (
+                <p>
+                  {ask === "form"
+                    ? "A form lets the café call back. Instant booking needs live availability."
+                    : "Colour matters for design. Ask about availability before pricing the booking work."}
+                </p>
+              )}
+            </div>
+          )}
+          {step === 7 && !err && (
+            <p className="bubble4">
+              {keep
+                ? "Stripe stays outside this quote."
+                : "Stripe included in this simulated approval."}{" "}
+              Check the brief below, then try your own message.
+            </p>
+          )}
           {err ? (
             <>
               <p>{err}</p>
@@ -148,7 +233,11 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
             <p role="status">Waiting for the live API…</p>
           ) : step === 0 ? (
             <>
-              <p>{example}</p>
+              <p className="bubble4">
+                {example
+                  .split(/(5 pages|book tables|modern)/)
+                  .map((t, i) => (i % 2 ? <mark key={i}>{t}</mark> : t))}
+              </p>
               {hints(example).map((h) => (
                 <p className="vline" key={h.label}>
                   <b>{h.quote}</b> · {h.label}
@@ -187,7 +276,7 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
             </>
           ) : (
             slides[step === 7 && !keep ? 8 : step]?.map((line, i) => (
-              <p className="vline" key={i}>
+              <p className={step === 4 ? "bubble4" : "vline"} key={i}>
                 {line}
               </p>
             ))
@@ -220,8 +309,19 @@ export function Demo({ take, paused }: { paused: boolean; take: () => void }) {
             )}
             <button onClick={() => modal.current?.close()}>Exit demo</button>
           </div>
+          {step === 7 && (
+            <button
+              className="vmain"
+              onClick={() => {
+                modal.current?.close();
+                document.getElementById("raw-client-message")?.focus();
+              }}
+            >
+              Try your own message →
+            </button>
+          )}
           <button
-            className="vmain"
+            className={step === 7 ? "" : "vmain"}
             onClick={() => {
               modal.current?.close();
               take();
@@ -278,15 +378,20 @@ export function Live({
   }, [text, on]);
   const found = hints(text);
   return (
-    <div className="v3 vsmall">
+    <div className="v3 vsmall" data-live={!!text.trim()}>
       {text.trim() && (
         <>
           <b>Live clues · on this device</b>
           <p>Preliminary only. Check the full review before quoting.</p>
-          <div className="vrow">
+          {!found.length && (
+            <p>No quick matches yet. Review the wording after analysis.</p>
+          )}
+          <div className="vrow clues4">
             {found.map((h) => (
               <span key={h.label}>
-                <strong>{h.quote}</strong> · {h.label}
+                <strong>{h.quote}</strong>
+                <i aria-hidden="true">→</i>
+                {h.label}
               </span>
             ))}
           </div>
@@ -468,6 +573,7 @@ export function Quote({
               {cost} · {calc.hours} hours · {time}
             </strong>
           </p>
+          <Compare cost={calc.cost} days={calc.days} />
           <button
             onClick={() =>
               M(
@@ -605,7 +711,7 @@ export function Pulse({
         {report && (
           <button onClick={downloadReport}>Download internal report</button>
         )}
-        <details open={report}>
+        <details>
           <summary>Breakdown and change history</summary>
           <p>
             Confirmed work and exclusions divided by all decisions. This

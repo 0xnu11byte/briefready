@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("intro plays for 3.5 seconds and returns on reload", async ({ page }) => {
+test("intro plays for 3.5 seconds and skips repeat visits", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const intro = page.getByTestId("brand-intro");
   await expect(intro).toBeVisible();
@@ -9,8 +9,7 @@ test("intro plays for 3.5 seconds and returns on reload", async ({ page }) => {
   await page.locator("#raw-client-message").fill("A cafe site");
   await expect(page.locator("#raw-client-message")).toHaveValue("A cafe site");
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(intro).toBeVisible();
-  await intro.click();
+
   await expect(intro).toHaveCount(0);
   await page.getByRole("button", { name: "Pause motion" }).click();
   await page.reload();

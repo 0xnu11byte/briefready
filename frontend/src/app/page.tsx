@@ -1,4 +1,12 @@
 "use client";
+import {
+  TimeMachine,
+  Tools,
+  capture,
+  statusOf,
+  type Moment,
+} from "@/components/Clarity";
+import "@/components/clarity.css";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Demo, Live, Pulse, example } from "@/components/Studio";
@@ -119,7 +127,10 @@ export default function BriefReadyPage() {
   const [delivering, setDelivering] = useState(false);
   const busy = delivering || saving || isAnalysing || isReconciling;
 
+  const [history, remember] = useState<Moment[]>([]);
+  const [undo, checkpoint] = useState<Draft | null>(null);
   const [terms, setTerms] = useState({ cost: "", time: "" });
+  const [ink, readDark] = useState(false);
   const [focus, setFocus] = useState(false);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -136,6 +147,7 @@ export default function BriefReadyPage() {
       ? {
           brief,
           questions,
+          history,
           modeUsed,
           terms,
           log,
@@ -155,8 +167,24 @@ export default function BriefReadyPage() {
           changes,
         }
       : null;
-  const workspace = useProjects(draft, (d) => {
-    handleReset();
+  const workspace = useProjects(draft, (d) => restoreDraft(d, true));
+  function beforeChange(reason: string) {
+    if (!draft) return;
+    checkpoint(draft);
+    const item = capture(draft, workspace.current?.links || [], reason);
+    remember((old) => [...old, item].slice(-12));
+  }
+  function restoreDraft(d: Draft, external: boolean) {
+    if (external) handleReset();
+    else {
+      setPending(null);
+      setRawReply("");
+      setSelectedDecisionId(null);
+      setReconcileNotice(null);
+      setReconcileError(null);
+    }
+    remember(d.history || []);
+    checkpoint(null);
     setModeUsed(d.modeUsed);
     setRawText(d.maskedText);
     setMaskedText(d.maskedText);
@@ -177,8 +205,8 @@ export default function BriefReadyPage() {
     setChanges(d.changes);
     setCurrentStep(3);
     setMaxUnlockedStep(4);
-    showToast("Saved project opened.");
-  });
+    showToast(external ? "Saved project opened." : "Previous draft restored.");
+  }
   function applyOutput(next: Output) {
     const output =
       baseline.current && brief
@@ -329,6 +357,8 @@ export default function BriefReadyPage() {
       baseline.current = response;
       initial.current = response.decisions;
       setPending(null);
+      remember([]);
+      checkpoint(null);
       setLog([]);
       setRawReply("");
       setReconcileError(null);
@@ -388,6 +418,7 @@ export default function BriefReadyPage() {
       });
       setReadiness(res.readiness);
       setDependencyMap(res.dependency_map);
+      beforeChange("Before editing " + updated.title);
       setDecisions(nextDecisions);
       applyOutput(res);
       showToast(
@@ -451,6 +482,7 @@ export default function BriefReadyPage() {
         original_text: maskedText,
         project_type: projectType,
       });
+      beforeChange("Before reply " + (replyTexts.length + 1));
       setDecisions(selected);
       setReadiness(output.readiness);
       setDependencyMap(output.dependency_map);
@@ -492,6 +524,8 @@ export default function BriefReadyPage() {
 
   function handleReset() {
     workspace.detach();
+    remember([]);
+    checkpoint(null);
     setTour(false);
     setTerms({ cost: "", time: "" });
     baseline.current = null;
@@ -524,10 +558,26 @@ export default function BriefReadyPage() {
     showToast("Cleared session. Ready for a new client request.", "info");
   }
 
+  const sky =
+    isAnalysing || isReconciling
+      ? "scan"
+      : pending?.items.some((x) => x.conflict)
+        ? "amber"
+        : currentStep === 1
+          ? "night"
+          : currentStep === 2
+            ? "clear"
+            : draft &&
+                statusOf(draft, workspace.current?.links || []) === "Approved"
+              ? "gold"
+              : "dawn";
   return (
     <div
+      data-sky={sky}
+      data-active={rawText.length > 0}
       className={
         "studio " +
+        (ink ? "ink4 " : "") +
         (focus ? "focus3 " : "") +
         (currentStep === 1 ? "welcome" : "working") +
         (paused ? " paused" : "")
@@ -567,6 +617,17 @@ export default function BriefReadyPage() {
           }
           save={() => workspace.save(true)}
           ping={ping}
+        />
+        <Tools
+          dark={ink}
+          set={readDark}
+          paused={paused}
+          max={maxUnlockedStep}
+          go={(n) =>
+            pending
+              ? showToast("Finish the change review first.", "info")
+              : setCurrentStep(n)
+          }
         />
         <Header
           sound={sound}
@@ -620,11 +681,11 @@ export default function BriefReadyPage() {
               <h2>
                 From chat to <em>clarity.</em>
               </h2>
-              <p>
-                Know what changed before you quote. Get a brief, checklist and
-                questions.
-              </p>
-              <Demo paused={paused} take={() => loadExample(example)} />
+              <p>Know what your client wants. What to ask. What to charge.</p>
+              <Demo
+                paused={paused}
+                take={() => loadExample(example, "website", true)}
+              />
               <StoryFilm
                 trySample={rawText.trim() || brief ? undefined : startGuide}
               />
@@ -642,8 +703,39 @@ export default function BriefReadyPage() {
               }
             />
           )}
-          {draft && (currentStep === 2 || currentStep === 3) && (
-            <Pulse d={draft} report={currentStep === 3} update={setTerms} />
+          {draft && !pending && currentStep > 1 && (
+            <>
+              {undo && (
+                <button
+                  className="undo4"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Restore the draft from before your last decision? Later unsaved edits will be replaced.",
+                      )
+                    )
+                      restoreDraft(undo, false);
+                  }}
+                >
+                  ↶ Undo last decision
+                </button>
+              )}
+              <TimeMachine
+                d={draft}
+                versions={workspace.current?.versions || []}
+                links={workspace.current?.links || []}
+              />
+            </>
+          )}
+          {draft && currentStep === 3 && (
+            <Pulse
+              d={draft}
+              report
+              update={(v) => {
+                beforeChange("Before estimate");
+                setTerms(v);
+              }}
+            />
           )}
           {currentStep === 3 && draft && (
             <Handoff
@@ -669,6 +761,59 @@ export default function BriefReadyPage() {
           {currentStep >= 3 && !pending && <ChangeLog entries={log} />}
           {currentStep === 1 && (
             <MaskStep
+              samples={
+                <details className="samples4">
+                  <summary>Try a sample</summary>
+                  <div>
+                    <button
+                      aria-label="Cafe sample"
+                      onClick={() => loadExample(SAMPLE_CLIENT_MESSAGE)}
+                    >
+                      <Coffee size={15} />
+                      Café website
+                    </button>
+                    <button
+                      aria-label="Software sample"
+                      onClick={() =>
+                        loadExample(
+                          "We need a stock tracking app for our shop. Staff need a login. Managers need a dashboard and CSV export. No email alerts. We want it ready soon.",
+                          "small_software",
+                        )
+                      }
+                    >
+                      <LayoutDashboard size={15} />
+                      Software
+                    </button>
+                    {[
+                      [
+                        "हिन्दी उदाहरण",
+                        "हमें पाँच पेज की वेबसाइट चाहिए। मेन्यू चाहिए। ऑनलाइन भुगतान नहीं चाहिए। जल्दी लॉन्च करें।",
+                      ],
+                      [
+                        "Hinglish sample",
+                        "Hume paanch pages ki website chahiye. Menu bhi chahiye. Online payment nahi chahiye. Content hum denge.",
+                      ],
+                    ].map(([label, value]) => (
+                      <button
+                        key={label}
+                        aria-label={label}
+                        onClick={() => loadExample(value)}
+                      >
+                        <Languages size={15} />
+                        {label.split(" ")[0]}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => loadExample(SAMPLE_MASKING_MESSAGE)}
+                      aria-label="Sample with email/phone/URL"
+                    >
+                      <ShieldCheck size={15} />
+                      Privacy demo
+                    </button>
+                  </div>
+                </details>
+              }
+
               clues={
                 !maskPreviewOpen &&
                 !brief && (
@@ -722,60 +867,11 @@ export default function BriefReadyPage() {
             />
           )}
 
-          {currentStep === 1 && (
-            <div className="examples">
-              <span>Try a sample</span>
-              <div>
-                <button
-                  aria-label="Cafe sample"
-                  onClick={() => loadExample(SAMPLE_CLIENT_MESSAGE)}
-                >
-                  <Coffee size={15} />
-                  Café website
-                </button>
-                <button
-                  aria-label="Software sample"
-                  onClick={() =>
-                    loadExample(
-                      "We need a stock tracking app for our shop. Staff need a login. Managers need a dashboard and CSV export. No email alerts. We want it ready soon.",
-                      "small_software",
-                    )
-                  }
-                >
-                  <LayoutDashboard size={15} />
-                  Software
-                </button>
-                {[
-                  [
-                    "हिन्दी उदाहरण",
-                    "हमें पाँच पेज की वेबसाइट चाहिए। मेन्यू चाहिए। ऑनलाइन भुगतान नहीं चाहिए। जल्दी लॉन्च करें।",
-                  ],
-                  [
-                    "Hinglish sample",
-                    "Hume paanch pages ki website chahiye. Menu bhi chahiye. Online payment nahi chahiye. Content hum denge.",
-                  ],
-                ].map(([label, value]) => (
-                  <button
-                    key={label}
-                    aria-label={label}
-                    onClick={() => loadExample(value)}
-                  >
-                    <Languages size={15} />
-                    {label.split(" ")[0]}
-                  </button>
-                ))}
-                <button
-                  onClick={() => loadExample(SAMPLE_MASKING_MESSAGE)}
-                  aria-label="Sample with email/phone/URL"
-                >
-                  <ShieldCheck size={15} />
-                  Privacy demo
-                </button>
-              </div>
-            </div>
-          )}
           {currentStep === 2 && readiness && (
             <ReviewStep
+              overview={
+                draft && <Pulse d={draft} report={false} update={setTerms} />
+              }
               maskedText={maskedText}
               rawText={rawText}
               replyTexts={replyTexts}
@@ -856,7 +952,7 @@ export default function BriefReadyPage() {
           >
             {focus ? "Restore scenery" : "Focus mode"}
           </button>{" "}
-          · BriefReady 3.0 · Save on this device by choice · Shared reviews
+          · BriefReady 4.0 · Save on this device by choice · Shared reviews
           expire in 7 days · Check before sending
         </footer>
       </div>
@@ -865,6 +961,14 @@ export default function BriefReadyPage() {
           role="status"
           className="processing fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-forest-800 px-5 py-3 text-sm text-white"
         >
+          {isAnalysing && (
+            <div className="scan4">
+              <i />
+              <b>Privacy preview accepted</b>
+              <small>Checking wording, scope and gaps together…</small>
+              <div className="loading4" aria-hidden="true" />
+            </div>
+          )}
           {slow
             ? "Still waiting for the service. Your input is safe in this tab. "
             : null}

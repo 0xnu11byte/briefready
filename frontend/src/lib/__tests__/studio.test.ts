@@ -28,3 +28,16 @@ test("review only includes listed work", () =>
   ).toEqual(["Home", "Contact"]));
 test("preview never treats payment mentions as approval", () =>
   expect(hints("No online payments.")[0].label).toContain("Verify"));
+test("clues distinguish an unconditional photo promise from a conditional one", () => {
+  expect(
+    hints("Photos hum denge.").some((x) => x.label.includes("Likely client")),
+  ).toBe(true);
+  expect(
+    hints("Agar time mila, photos hum denge.").some((x) =>
+      x.label.includes("Likely client"),
+    ),
+  ).toBe(false);
+});
+test("Hindi page clues retain the complete source phrase", () => {
+  expect(hints("पाँच पेज चाहिए")[0].quote).toBe("पाँच पेज");
+});

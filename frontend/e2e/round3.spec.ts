@@ -4,6 +4,7 @@ test("Hindi request, Hinglish correction, selective approval and deferred work",
   page,
 }) => {
   await page.goto("/");
+  await page.getByText("Try a sample",{exact:true}).click();
   await page.getByRole("button", { name: "हिन्दी उदाहरण" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   await page

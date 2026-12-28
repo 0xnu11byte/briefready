@@ -18,6 +18,21 @@ export function hints(t: string) {
     const match = t.match(r);
     return match ? [{ quote: match[0], label }] : [];
   });
+  if (
+    /^(?:photos? hum denge|हम फोटो देंगे)[.!]?$/im.test(
+      t
+        .split(/[.!?।]/)
+        .map((x) => x.trim())
+        .join("\n"),
+    )
+  ) {
+    const photo = found.find((x) => x.label === "Check who supplies photos");
+    if (photo) {
+      photo.quote =
+        t.match(/photos? hum denge|हम फोटो देंगे/i)?.[0] || photo.quote;
+      photo.label = "Likely client-supplied · verify";
+    }
+  }
   if (t.trim().length > 15 && !/budget|₹|\$|usd|inr|बजट|rs\.?\s*\d/i.test(t))
     found.push({
       quote: "Budget",

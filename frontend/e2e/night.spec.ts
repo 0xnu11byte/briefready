@@ -7,6 +7,7 @@ test("motion preference, project type and review filters", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Play motion" })).toBeVisible();
   await page.getByLabel("Project type").selectOption("small_software");
   await expect(page.getByLabel("Project type")).toHaveValue("small_software");
+  await page.getByText("Try a sample",{exact:true}).click();
   await page.getByRole("button", { name: "Cafe sample" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   const filter = page.getByRole("group", { name: "Filter decisions" });

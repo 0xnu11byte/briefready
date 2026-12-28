@@ -1,5 +1,6 @@
 "use client";
 
+import {MapView} from "./Clarity";
 import { useState } from "react";
 import {
   AlertOctagon,
@@ -24,6 +25,7 @@ import { HighlightedMessage } from "./HighlightedMessage";
 import { StatusBadge } from "./StatusBadge";
 
 interface ReviewStepProps {
+  overview?:React.ReactNode;
   maskedText: string;
   rawText: string;
   replyTexts: string[];
@@ -48,7 +50,7 @@ const ALL_STATUSES: DecisionStatus[] = [
 ];
 
 export function ReviewStep({
-  maskedText,
+  overview,maskedText,
   rawText,
   replyTexts,
   notAssessed,
@@ -70,6 +72,7 @@ export function ReviewStep({
   const [draftEvidence, setDraftEvidence] = useState("");
   const [draftError, setDraftError] = useState<string | null>(null);
 
+  const [pane,show]=useState(1);
   const [filter,setFilter] = useState("All");
   const [query, setQuery] = useState("");
   const open = (d: Decision) => d.status === "Unclear" || d.status === "Missing";
@@ -86,7 +89,7 @@ export function ReviewStep({
       setFilter("All");
       setQuery("");
     }
-    onSelectDecision(id);
+    show(1);onSelectDecision(id);
     requestAnimationFrame(() => document.getElementById("decision-" + id)?.focus());
   }
   const hasMaskDiff = rawText.trim() !== maskedText.trim();
@@ -230,7 +233,7 @@ export function ReviewStep({
             onClick={() => {
               setQuery("");
               setFilter("Priority");
-              document.getElementById("review-list")?.focus();
+              show(1);requestAnimationFrame(()=>document.getElementById("review-list")?.focus());
             }}>
             Start with {blockers.length} priority {blockers.length === 1 ? "decision" : "decisions"}
           </button>
@@ -253,7 +256,9 @@ export function ReviewStep({
       </div>
 
       {/* Split Review Screen */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <details className="v3"><summary>Explore scope map · {decisions.length} decisions</summary><MapView rows={decisions} links={dependencyMap} jump={reveal}/></details>
+{notAssessed.length>0&&pane!==0&&<button className="unread4" onClick={()=>show(0)}>Review {notAssessed.length} unassessed passage(s) →</button>}<div className="tabs4">{["Conversation","Decisions","Overview"].map((label,i)=><button key={label} aria-pressed={i===pane} onClick={()=>show(i)}>{label}</button>)}</div>
+<div className="panelgrid4" data-pane={pane}>
         {/* Left Panel: Original / Masked Message */}
         <div className="flex flex-col gap-4 lg:sticky lg:top-24 lg:col-span-5 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
           <div className="rounded-2xl border border-paper-300 bg-white p-5 shadow-card">
@@ -679,6 +684,7 @@ export function ReviewStep({
             )}
           </details>
         </div>
+<aside>{overview}{decisions.filter(d=>d.id===selectedDecisionId).map(d=><div className="v3" key={d.id}><small>SELECTED · {d.status}</small><h3>{d.title}</h3><p>{d.summary}</p><q>{d.evidence_quote}</q></div>)}</aside>
       </div>
     </section>
   );

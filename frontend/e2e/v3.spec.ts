@@ -23,6 +23,7 @@ test("local recovery and isolated interactive demo", async ({ page }) => {
   await expect(raw).toHaveValue(text);
 });
 test("estimate proposed extras", async ({ page }) => {
+  await page.getByText("Try a sample",{exact:true}).click();
   await page.getByRole("button", { name: "हिन्दी उदाहरण" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   await page
@@ -38,6 +39,7 @@ test("estimate proposed extras", async ({ page }) => {
   await expect(page.getByText(/19,200/)).toBeVisible();
 });
 test("retry a failed analysis with the same preview", async ({ page }) => {
+  await page.getByText("Try a sample",{exact:true}).click();
   await page.getByRole("button", { name: "Cafe sample" }).click();
   await page.route("**/api/analyse", (r) => r.abort(), { times: 1 });
   await page.getByRole("button", { name: "Analyse Request" }).click();
