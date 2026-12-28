@@ -18,6 +18,7 @@ import { useState } from "react";
 import type { AnalysisMode, MaskReplacement, ProjectType } from "@/lib/types";
 
 interface MaskStepProps {
+  clues?: React.ReactNode;
   rawText: string;
   onRawTextChange: (val: string) => void;
   projectType: ProjectType;
@@ -36,6 +37,7 @@ interface MaskStepProps {
 }
 
 export function MaskStep({
+  clues,
   rawText,
   onRawTextChange,
   projectType,
@@ -133,6 +135,7 @@ export function MaskStep({
             </span>
           </div>
         </div>
+        {clues}
         {overLimit && (
           <p role="alert" className="limit">
             Shorten the request to 10,000 characters.
@@ -303,7 +306,9 @@ export function MaskStep({
                 </>
               ) : (
                 <>
-                  <span>Analyse Request</span>
+                  <span>
+                    {errorMessage ? "Retry analysis" : "Analyse Request"}
+                  </span>
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </>
               )}

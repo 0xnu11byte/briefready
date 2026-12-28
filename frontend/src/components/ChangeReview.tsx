@@ -1,3 +1,4 @@
+import { Quote } from "./Studio";
 import { useState } from "react";
 import type { Choice, Proposal, LogEntry } from "@/lib/changeReview";
 import type { Decision } from "@/lib/types";
@@ -60,6 +61,7 @@ export function ChangeReview({
           </p>
         )}
       </div>
+      {items.some((x) => x.extra) && <Quote items={items} />}
       {items.map((p) => (
         <article
           key={p.after.id}

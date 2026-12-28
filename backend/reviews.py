@@ -22,7 +22,14 @@ class Key(BaseModel):
     token: str = Field(pattern=r"^[a-f0-9]{64}$")
 
 
+class ItemFeedback(BaseModel):
+    index: int = Field(ge=0, le=999)
+    action: Literal["Approve", "Change", "Question", "Comment"]
+    comment: str = Field(default="", max_length=350)
+
+
 class Reply(Key):
+    items: list[ItemFeedback] = Field(default_factory=list, max_length=50)
     decision: Literal["Approved", "Changes requested"]
     note: str = Field(default="", max_length=1200)
 
@@ -76,19 +83,42 @@ def read(data: Key, response: Response):
 
 @router.post("/answer")
 def answer(data: Reply):
-    if data.decision == "Changes requested" and not data.note.strip():
+    if data.decision == "Changes requested" and not data.note.strip() and not data.items:
         raise HTTPException(422, "Please describe the changes.")
     now = int(time.time())
     with closing(connect()) as db, db:
+        note = data.note.strip()
+        if data.items:
+            row = db.execute("SELECT document FROM reviews WHERE client=? AND expires>?",
+                             (digest(data.token), now)).fetchone()
+            if not row:
+                raise HTTPException(404, "Review unavailable.")
+            section = next((g for g in row["document"].split("\n\n")
+                            if g.startswith("Included work\n")), "")
+            labels = section.split("\n• ")[1:]
+            seen = set()
+            details = []
+            for item in data.items:
+                if item.index in seen or item.index >= len(labels):
+                    raise HTTPException(422, "Check the selected item.")
+                seen.add(item.index)
+                if item.action != "Approve" and not item.comment.strip():
+                    raise HTTPException(422, "Add a comment for each flagged item.")
+                if item.action in ("Change", "Question") and data.decision == "Approved":
+                    raise HTTPException(422, "Request changes to resolve open items.")
+                details.append(f"{item.action} · {labels[item.index]} · {item.comment.strip()}".rstrip(" ·"))
+            note = "\n".join([*details, note]).strip()
+            if len(note) > 10000:
+                raise HTTPException(422, "Shorten the feedback before sending.")
         changed = db.execute(
             "UPDATE reviews SET decision=?, note=?, answered=? WHERE client=? AND decision IS NULL AND expires>?",
-            (data.decision, data.note.strip(), now, digest(data.token), now),
+            (data.decision, note, now, digest(data.token), now),
         )
         if not changed.rowcount:
             raise HTTPException(
                 409, "Already answered or unavailable. Reload to check."
             )
-    return {"saved": True}
+    return {"saved": True, "note": note, "answered": now}
 
 
 @router.post("/revoke")
