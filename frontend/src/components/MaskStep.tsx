@@ -18,6 +18,7 @@ import { useState } from "react";
 import type { AnalysisMode, MaskReplacement, ProjectType } from "@/lib/types";
 
 interface MaskStepProps {
+  samples?: React.ReactNode;
   clues?: React.ReactNode;
   rawText: string;
   onRawTextChange: (val: string) => void;
@@ -37,6 +38,7 @@ interface MaskStepProps {
 }
 
 export function MaskStep({
+  samples,
   clues,
   rawText,
   onRawTextChange,
@@ -122,11 +124,20 @@ export function MaskStep({
             }}
             placeholder="Paste a client’s email, WhatsApp message or notes here…"
           />
-          <div className="input-meta">
+          <div
+            className="input-meta"
+            onClick={(e) => {
+              if ((e.target as Element).closest(".samples4 button"))
+                e.currentTarget
+                  .querySelector("details")
+                  ?.removeAttribute("open");
+            }}
+          >
             <button type="button" onClick={paste}>
               <Clipboard size={15} />
               Paste
             </button>
+            {samples}
             <span role="status">
               {pasteHint || (rawText.trim() ? "Detected · " + detected : "")}
             </span>
@@ -302,6 +313,7 @@ export function MaskStep({
                     className="h-4 w-4 animate-spin"
                     aria-hidden="true"
                   />
+                  {samples}
                   <span role="status">Analysing…</span>
                 </>
               ) : (

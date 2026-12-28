@@ -78,8 +78,32 @@ export function documentText(name: string, groups: Sections) {
     ),
   ].join("\n\n");
 }
-export async function word(name: string, groups: Sections) {
-  const { Document, Paragraph, TextRun, Packer } = await import("docx");
+export const palettes = {
+  Aurora: "116052",
+  Executive: "273e71",
+  Minimal: "343434",
+};
+export type Cover = {
+  theme: keyof typeof palettes;
+  author: string;
+  client: string;
+  version: string;
+  logo: string;
+  status: string;
+};
+function credits(c: Cover) {
+  return [
+    c.author && "Prepared by " + c.author,
+    c.client && "For " + c.client,
+    c.version && "Version " + c.version,
+    "Review · " + c.status,
+  ].filter(Boolean);
+}
+export async function word(name: string, groups: Sections, c?: Cover) {
+  const accent = palettes[c?.theme ?? "Aurora"];
+
+  const { Document, Paragraph, TextRun, Packer, ImageRun, PageBreak } =
+    await import("docx");
   const line = (text: string, size = 23, bold = false, color = "263B39") =>
     new Paragraph({
       spacing: { before: bold ? 265 : 65, after: 90 },
@@ -89,10 +113,31 @@ export async function word(name: string, groups: Sections) {
     sections: [
       {
         children: [
-          line("BRIEFREADY    /    PROJECT SCOPE", 21, true, "12705F"),
+          ...(c?.logo
+            ? [
+                new Paragraph({
+                  children: [
+                    new ImageRun({
+                      type: "png",
+                      data: Uint8Array.from(atob(c.logo.split(",")[1]), (x) =>
+                        x.charCodeAt(0),
+                      ),
+                      transformation: { width: 112, height: 56 },
+                    }),
+                  ],
+                }),
+              ]
+            : []),
+          line("BRIEFREADY    /    PROJECT SCOPE", 21, true, accent),
           line(name, 40, true),
+          ...(c
+            ? [
+                ...credits(c).map((x) => line(x)),
+                new Paragraph({ children: [new PageBreak()] }),
+              ]
+            : []),
           ...groups.flatMap((g) => [
-            line(g.title, 27, true, "116052"),
+            line(g.title, 27, true, accent),
             ...g.lines.map((x) => line("•  " + x)),
           ]),
           line(
@@ -110,7 +155,13 @@ export async function word(name: string, groups: Sections) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 }
-export async function pdf(name: string, groups: Sections) {
+export async function pdf(
+  name: string,
+  groups: Sections,
+  c?: Cover,
+  preview?: (b: Blob) => void,
+) {
+  const accent = "#" + palettes[c?.theme ?? "Aurora"];
   const engine = (await import("pdfmake/build/pdfmake")).default;
   const fonts = {
     Sans: { normal: "NotoSans-Regular.ttf", bold: "NotoSans-Bold.ttf" },
@@ -141,56 +192,95 @@ export async function pdf(name: string, groups: Sections) {
         text,
         font: /[\u0900-\u097f]/.test(text) ? "Hindi" : "Sans",
       }));
-  const content: Content[] = [
+  const content: Content[] = [];
+  if (c) {
+    content.push({
+      canvas: [{ type: "rect", x: 0, y: 0, w: 506, h: 8, color: accent }],
+      margin: [0, 0, 0, 48],
+    });
+    if (c.logo)
+      content.push({ image: c.logo, width: 112, margin: [0, 0, 0, 18] });
+    content.push(
+      {
+        text: "BRIEFREADY    /    PROJECT PROPOSAL",
+        characterSpacing: 2,
+        color: accent,
+        bold: true,
+      },
+      {
+        text: spans(name),
+        margin: [0, 42, 0, 32],
+        fontSize: 29,
+        bold: true,
+        color: accent,
+      },
+    );
+    for (const value of credits(c))
+      content.push({ text: spans(value), fontSize: 13, margin: [0, 8, 0, 0] });
+    content.push({
+      text: "Check open items and confirm proposed terms before starting.",
+      margin: [0, 50, 0, 0],
+      pageBreak: "after",
+    });
+  }
+  content.push(
     {
       text: "BRIEFREADY    /    PROJECT SCOPE",
       characterSpacing: 2,
       bold: true,
-      color: "#14705B",
+      color: accent,
     },
     { text: spans(name), fontSize: 23, bold: true, margin: [0, 9, 0, 12] },
-  ];
+  );
   for (const g of groups) {
     content.push({
       text: g.title,
       bold: true,
       fontSize: 13,
-      color: "#116052",
+      color: accent,
       margin: [0, 10, 0, 4],
     });
     for (const l of g.lines)
       content.push({ text: spans("•   " + l), margin: [0, 1, 0, 3] });
   }
-  engine
-    .createPdf(
-      {
-        pageSize: "A4",
-        pageMargins: [44, 46, 44, 52],
-        defaultStyle: {
-          font: "Sans",
-          fontSize: 10,
-          lineHeight: 1.13,
-          color: "#193A36",
-        },
-        content,
-        footer: (page, n) => ({
-          text:
-            "BriefReady    /    Draft for review                                         " +
-            page +
-            " of " +
-            n,
-          margin: [44, 10],
-          color: "#387064",
-          fontSize: 9,
-        }),
+  const file = engine.createPdf(
+    {
+      pageSize: "A4",
+      pageMargins: [44, 46, 44, 52],
+      defaultStyle: {
+        font: "Sans",
+        fontSize: 10,
+        lineHeight: 1.13,
+        color: "#193A36",
       },
-      undefined,
-      fonts,
-      vfs,
-    )
-    .download(
-      name === "Scope change report"
-        ? "BriefReady-Changes.pdf"
-        : "BriefReady.pdf",
+      content,
+      footer: (page, n) => ({
+        text:
+          "BriefReady    /    Draft for review                                         " +
+          page +
+          " of " +
+          n,
+        margin: [44, 10],
+        color: "#387064",
+        fontSize: 9,
+      }),
+    },
+    undefined,
+    fonts,
+    vfs,
+  );
+  if (preview) {
+    await new Promise<void>((resolve) =>
+      file.getBlob((blob) => {
+        preview(blob);
+        resolve();
+      }),
     );
+    return;
+  }
+  file.download(
+    name === "Scope change report"
+      ? "BriefReady-Changes.pdf"
+      : "BriefReady.pdf",
+  );
 }

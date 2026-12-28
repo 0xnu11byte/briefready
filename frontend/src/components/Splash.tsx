@@ -14,7 +14,9 @@ export function Splash() {
       return;
     }
     try {
-      if (localStorage.getItem("br-motion") === "off") {
+      const returning=localStorage.getItem("br-visited")==="1"
+      localStorage.setItem("br-visited","1")
+      if (localStorage.getItem("br-motion") === "off" || returning) {
         skip();
         return;
       }

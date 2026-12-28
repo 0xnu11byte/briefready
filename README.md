@@ -1,57 +1,14 @@
 <a href="https://briefready-mocha-tau.vercel.app/"><img src="docs/cafe/intro.svg" width="100%" alt="BriefReady. From client chat to project brief."></a>
 
 <p align="center">
-  <a href="https://briefready-mocha-tau.vercel.app/">
-    <img src="https://img.shields.io/badge/Try_BriefReady-16A34A?style=for-the-badge&logo=vercel&logoColor=white" alt="Try BriefReady" />
-  </a>
-  &nbsp;
-  <a href="https://briefready-mocha-tau.vercel.app/#cafe-film">
-    <img src="https://img.shields.io/badge/Watch_the_90--second_film-DC2626?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the 90-second film" />
-  </a>
-  &nbsp;
-  <a href="#try-the-same-chat">
-    <img src="https://img.shields.io/badge/Try_this_story-6366F1?style=for-the-badge&logo=github&logoColor=white" alt="Try this story" />
-  </a>
+ <a href="https://briefready-mocha-tau.vercel.app/"><b>Open BriefReady</b></a>　·　<a href="https://briefready-mocha-tau.vercel.app/#demo">Try the interactive story</a>　·　<a href="https://briefready-mocha-tau.vercel.app/#cafe-film">Watch the film · 1:30</a>　·　<a href="#architecture">Architecture</a>　·　<a href="#run-it-locally">Quick start</a>
 </p>
 
-**BriefReady helps freelancers and small teams agree on what to build before they quote a price.** Paste a client message in English, Hindi or Hinglish. Get an editable English brief, a checklist and questions you can send back. When the client replies, you decide what changes.
+**Every requirement has a source. Every change has a reason.** BriefReady turns a client chat into an editable English brief, with the original English, Hindi or Hinglish words beside each decision. Freelancers can check changes before agreeing on a price.
 
-<p align="center">
-  <a href="#architecture">
-    <img src="https://img.shields.io/badge/Architecture-334155?style=for-the-badge&logo=diagramsdotnet&logoColor=white" alt="Architecture" />
-  </a>
-  &nbsp;
-  <a href="#tests">
-    <img src="https://img.shields.io/badge/Tests-334155?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" />
-  </a>
-  &nbsp;
-  <a href="#run-it-locally">
-    <img src="https://img.shields.io/badge/Local_Setup-334155?style=for-the-badge&logo=gnubash&logoColor=white" alt="Local setup" />
-  </a>
-  &nbsp;
-  <a href="docs/table/quiet.md">
-    <img src="https://img.shields.io/badge/Read_without_animation-334155?style=for-the-badge&logo=readme&logoColor=white" alt="Read without animation" />
-  </a>
-</p>
+[![CI](https://github.com/18-aman/briefready/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/18-aman/briefready/actions/workflows/ci.yml) · [Test evidence](#tests) · [Still story](docs/table/quiet.md) · [4.0 walkthrough](CLARITY.md)
 
-## BriefReady 3.0 · Would you charge extra for Stripe?
-
-Choose **Explore in 60 seconds** to meet Meera. Watch her change a five-page request to three pages and ask for online payments. Try both decisions and see what makes it into the brief.
-
-<p align="center">
-  <a href="docs/studio3/home-desktop.png"><img width="74%" src="docs/studio3/home-desktop.png" alt="BriefReady 3.0 on desktop with the demo, film and message editor"></a>
-  <a href="docs/studio3/home-mobile.png"><img width="21%" src="docs/studio3/home-mobile.png" alt="Mobile editor with optional draft recovery and privacy check"></a>
-</p>
-
-| When you need to… | Try this |
-| --- | --- |
-| Understand a rough message | Check local clues, scope health and Aura’s explanation of a selected decision. |
-| Agree on extra work | Follow the reply history, compare saved versions and draft a price using your hours and rate. |
-| Get a clear answer | Download the internal report and collect item-by-item feedback on a separate review copy. |
-
-[Walk through all ten updates, privacy choices and rollout steps](STUDIO3.md)
-
-## How much would you charge for “Book a table”?
+## 01　How much would you charge for “Book a table”?
 
 Meera runs a café. Kabir builds websites. Before he can give her a price, he needs to know what should happen when a guest taps that button.
 
@@ -62,11 +19,16 @@ Meera runs a café. Kabir builds websites. Before he can give her a price, he ne
 
 A **request form** lets staff call back. An **instant booking** needs a live calendar that stops two guests from reserving the same table. Both fit Meera’s message. Only one belongs in Kabir’s estimate.
 
-## What did Meera actually say?
+## 02　What did Meera actually say?
 
 Kabir pastes the chat and checks the privacy preview. He can remove private details before the message leaves his browser.
 
-[![The original café message in the BriefReady workspace](docs/cafe/message.png)](docs/cafe/message.png)
+<p align="center">
+ <a href="docs/clarity/live-desktop.png"><img src="docs/clarity/live-desktop.png" width="75%" alt="A Hinglish message with preliminary local clues in BriefReady 4.0"></a>
+ <a href="docs/clarity/start-mobile.png"><img src="docs/clarity/start-mobile.png" width="21%" alt="The same editor in a phone viewport"></a>
+</p>
+
+## 03　Who is sending the photos?
 
 He searches for **hum denge**. BriefReady keeps Meera’s words next to the English decision, so Kabir can check who promised what.
 
@@ -77,9 +39,13 @@ He searches for **hum denge**. BriefReady keeps Meera’s words next to the Engl
 
 **“Photos hum denge”** settles who sends the photos. **“Agar time mila, photos hum denge”** means *we’ll send them if we get time*. That promise still needs checking.
 
-## One question changes the estimate
+## 04　One question changes the estimate
 
 [Booking method](docs/cafe/booking.png) is **unclear**. The launch date is **missing**. Kabir uses **Ask Aura** to draft a follow-up, edits it and sends it himself.
+
+[![Explore the booking decision, its source and the two paths it opens](docs/clarity/map-desktop.png)](docs/clarity/map-desktop.png)
+
+*The guided café example above has extra questions. Use the [short chat](#try-the-same-chat) below to try your own version.*
 
 > **Kabir**　Should guests book instantly, or will your team call them back?
 >
@@ -87,7 +53,7 @@ He searches for **hum denge**. BriefReady keeps Meera’s words next to the Engl
 
 Kabir can leave the live calendar out. Then another message arrives.
 
-## “Three pages now. Can we add Stripe too?”
+## 05　“Three pages now. Can we add Stripe too?”
 
 **Five pages or three?** The new number conflicts with the first request. Kabir checks both quotes and chooses **Use reply**.
 
@@ -103,14 +69,24 @@ Kabir can leave the live calendar out. Then another message arrives.
   <img src="docs/cafe/stripe.png" width="100%" alt="The original exclusion and the new Stripe request appear together. The app flags a conflict and extra work.">
 </picture></a>
 
+## 06　What would the extra work cost?
+
+Kabir can enter his own hours and rate. In this separate example, 24 extra hours at ₹800 per hour would add ₹19,200. He can switch the proposal off and see the original price again. Only the client can say yes.
+
+[![An illustrative estimate with two extra tasks, entered by the freelancer](docs/clarity/price-desktop.png)](docs/clarity/price-desktop.png)
+
 Meera decides payments can wait. Kabir chooses **Keep current** for payments, then **Apply decisions**.
 
-## What Kabir will build
+## 07　What Kabir will build
 
 <a href="docs/cafe/result.png"><picture>
   <source media="(max-width: 600px)" srcset="docs/cafe/phone-result.png">
   <img src="docs/cafe/result.png" width="100%" alt="Confirmed deliverables. Three pages, a request form and photos from Meera.">
 </picture></a>
+
+![Replay the first request, the change and the agreed three-page scope](docs/clarity/replay.svg)
+
+Kabir opens **Project time machine** to compare the chat, decisions and terms at each checkpoint. He checks the A4 preview before sending a copy. Meera can question one item without rewriting the whole brief.
 
 **The budget and launch date are still open.** Kabir can copy the remaining questions, save a version, export a PDF or Word document, or share one copy for review.
 
@@ -140,33 +116,9 @@ Accept the form and three pages. Keep the original payment exclusion. Open **You
 ### On a phone
 
 <p align="center">
-  <a href="docs/cafe/phone-message.png"><img src="docs/cafe/phone-message.png" width="31%" alt="Paste the client message on mobile"></a>
-  <a href="docs/cafe/phone-aura.png"><img src="docs/cafe/phone-aura.png" width="31%" alt="Aura lists decisions that need answers"></a>
-  <a href="docs/cafe/phone-brief.png"><img src="docs/cafe/phone-brief.png" width="31%" alt="Save or download the editable brief on mobile"></a>
-</p>
-
-Select any screenshot to read it at full size.
-
-<p align="center">
-  <a href="docs/cafe/phone-message.png">
-    <img src="https://img.shields.io/badge/Client_Message-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="Client message" />
-  </a>
-  &nbsp;
-  <a href="docs/cafe/phone-booking.png">
-    <img src="https://img.shields.io/badge/Booking_Question-2563EB?style=flat-square&logo=googlecalendar&logoColor=white" alt="Booking question" />
-  </a>
-  &nbsp;
-  <a href="docs/cafe/phone-aura.png">
-    <img src="https://img.shields.io/badge/Aura-9333EA?style=flat-square&logo=googlegemini&logoColor=white" alt="Aura" />
-  </a>
-  &nbsp;
-  <a href="docs/cafe/phone-brief.png">
-    <img src="https://img.shields.io/badge/Brief-0D9488?style=flat-square&logo=googledocs&logoColor=white" alt="Brief" />
-  </a>
-  &nbsp;
-  <a href="docs/cafe/phone-stripe.png">
-    <img src="https://img.shields.io/badge/Payment_Review-635BFF?style=flat-square&logo=stripe&logoColor=white" alt="Payment review" />
-  </a>
+  <a href="docs/clarity/map-mobile.png"><img src="docs/clarity/map-mobile.png" width="30%" alt="Inspect the booking decision"></a>
+  <a href="docs/cafe/phone-aura.png"><img src="docs/cafe/phone-aura.png" width="30%" alt="Ask Aura about open questions"></a>
+  <a href="docs/clarity/price-mobile.png"><img src="docs/clarity/price-mobile.png" width="30%" alt="Compare the proposed price"></a>
 </p>
 
 The screenshots show a local build with fictional data. The mobile captures use Chromium’s phone viewport. [Film file](frontend/public/cafe-story.mp4) · [English captions](frontend/public/cafe-story.vtt)
@@ -177,7 +129,7 @@ The screenshots show a local build with fictional data. The mobile captures use 
 - The browser masks common emails, phone numbers and links. Remove names and confidential details yourself. The approved preview goes to FastAPI. English, Hindi and Hinglish rules cover common phrases. Check the original quotes and unassessed text.
 - Projects and versions stay in this browser. A review link uploads the shared copy to the API. Revoke access when you are done.
 - Local guidance works without a model key. In AI mode, Aura sends a masked question and current step for action selection. Project analysis separately sends the approved preview to the provider. Aura cannot send messages or approve work.
-- The 3.5-second intro plays on each regular homepage load. Tap or press a key to skip it. Direct film links, client reviews, paused motion and reduced motion bypass it. Sound starts muted. Use the speaker to enable a quiet chime.
+- The 3.5-second intro plays on a first regular visit. Tap or press a key to skip it. Direct film links, client reviews, paused motion and reduced motion bypass it. Sound starts muted. Use the speaker to enable a quiet chime.
 
 [Storage, setup and limitations](STUDIO.md) · [Round 3 examples](ROUND3.md)
 
@@ -185,9 +137,14 @@ The screenshots show a local build with fictional data. The mobile captures use 
 
 ## Architecture
 
+![Browser preview to FastAPI, rules and optional AI, evidence checks, human decisions and optional review](docs/clarity/architecture.svg)
+
+
 The **Next.js and TypeScript** frontend prepares the privacy preview. The **Python and FastAPI** backend checks each quote against the approved message. The freelancer decides which changes enter the brief.
 
 When Meera asks for Stripe, the server compares her reply with the original exclusion. The review screen waits for Kabir’s decision before updating the brief.
+
+<details><summary>Static architecture and feedback paths</summary>
 
 ```mermaid
 flowchart TD
@@ -204,12 +161,22 @@ flowchart TD
   I -->|User chooses changes| F
 ```
 
+</details>
+
+### Engineering behind BriefReady
+
 | What to test | Design choice | Implementation |
 | --- | --- | --- |
 | The client changes five pages to three | Show both statements and wait for a decision. | [Reply comparison](backend/reply_diff.py) · [Resolution](frontend/src/lib/changeReview.ts) |
 | The client adds online payments | Flag extra work and affected decisions. The freelancer enters cost and timing. | [Change review](frontend/src/components/ChangeReview.tsx) |
 | The client switches languages | Match common English, Hindi and Hinglish phrases and keep the original quotes visible. | [Language rules](backend/language_rules.py) |
 | The AI service is unavailable | Fall back to rules. A matching quote still needs human interpretation. | [Evidence checks](backend/verification_gate.py) · [Aura](backend/scope_agent.py) |
+| A client questions the last quote | Match feedback to the shared text and replay snapshots without rewriting a saved draft. | [Replay and map](frontend/src/components/Clarity.tsx) |
+| A proposal must match its preview | Preview and save the same A4 PDF blob. | [Exports](frontend/src/lib/delivery.ts) |
+
+![From evidence to collaboration, pricing and replay](docs/clarity/history.svg)
+
+[First workflow](https://github.com/18-aman/briefready/pull/1) · [Multilingual scope review](https://github.com/18-aman/briefready/pull/4) · [Aurora workspace](https://github.com/18-aman/briefready/pull/5) · [3.0 desktop](docs/studio3/home-desktop.png) → [4.0 desktop](docs/clarity/start-desktop.png)
 
 **Storage.** A project stays in the browser where it was saved. Shared copies go into the review database only when a user creates a link. The API host needs persistent storage to keep links working across restarts. [Deployment notes](STUDIO.md#data-and-deployment)
 
@@ -302,16 +269,16 @@ Open [BriefReady](http://localhost:3000) and choose **Guided example**. If analy
 
 ## Tests
 
-**BriefReady 3.0 local checks** · Results below are separate from the earlier Round 3 run. [See the tested scenarios and roadmap](ROUND3.md#release-checks).
+**BriefReady 4.0 local checks** · Results below are separate from the earlier Round 3 run. [See the tested scenarios and roadmap](ROUND3.md#release-checks).
 
 Local release checks used synthetic requests and a mock provider for AI tests. See [verification steps](STUDIO.md#verification) for browser setup.
 
 | Check | Command in the relevant folder | Result |
 | --- | --- | --- |
 | Backend | `python -m pytest -q` in the backend environment | 108 passed |
-| Frontend | `npm test` | 34 passed |
+| Frontend | `npm test` | 36 passed |
 | TypeScript and production build | `npm run typecheck` then `npm run build` | Passed |
-| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 39 passed, one desktop keyboard check skipped on mobile |
+| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 51 passed, one desktop keyboard check skipped on mobile |
 
 <details>
 <summary><strong>How we measured extraction and reply accuracy</strong></summary>
@@ -397,7 +364,7 @@ Full schemas: `/docs` on a running backend.
 
 ## Deploy (Render + Vercel)
 
-Deploy the 3.0 API before the frontend so item feedback is recorded. **Review links need persistent storage.** Configure REVIEWS_DB on a persistent disk. The free blueprint can lose shared reviews after a restart. See [deployment details](STUDIO.md).
+Deploy the matching API before the frontend so item feedback is recorded. **Review links need persistent storage.** Configure REVIEWS_DB on a persistent disk. The free blueprint can lose shared reviews after a restart. See [deployment details](STUDIO.md).
 
 **Backend on Render.** In Render choose **New → Blueprint** and select this repository; [`render.yaml`](render.yaml) configures everything. Then set `ALLOWED_ORIGINS` to your Vercel URL, and optionally `LLM_API_KEY`. If you'd rather create the Web Service by hand, use root directory `backend`, build command `pip install -r requirements.txt` and start command `uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`. The proxy flags let the rate limiter see real client IPs.
 

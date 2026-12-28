@@ -1,3 +1,4 @@
+import { statusOf, type Moment } from "./Clarity";
 import { useEffect, useState, useRef } from "react";
 import type {
   Decision,
@@ -9,7 +10,15 @@ import type {
 import type { Output } from "@/lib/merge";
 import type { LogEntry } from "@/lib/changeReview";
 import { postJson } from "@/lib/api";
-import { sections, documentText, pdf, word, type Terms } from "@/lib/delivery";
+import {
+  sections,
+  documentText,
+  pdf,
+  word,
+  palettes,
+  type Cover,
+  type Terms,
+} from "@/lib/delivery";
 import {
   FolderOpen,
   FileDown,
@@ -29,6 +38,8 @@ export type Link = {
   answered?: number;
 };
 export type Draft = Output & {
+  history?: Moment[];
+  atSave?: string;
   modeUsed: "rules_only" | "hybrid";
   maskedText: string;
   projectType: ProjectType;
@@ -100,7 +111,13 @@ export function useProjects(draft: Draft | null, restore: (d: Draft) => void) {
       links,
     };
     if (version)
-      project.versions = [project.latest, ...project.versions].slice(0, 12);
+      project.versions = [
+        {
+          at: project.latest.at,
+          draft: { ...draft, history: [], atSave: statusOf(draft, links) },
+        },
+        ...project.versions,
+      ].slice(0, 12);
     if (!store([project, ...projects.filter((p) => p.id !== id)])) return false;
     select(project.id);
     return true;
@@ -287,6 +304,42 @@ export function Handoff({
   const [feedback, say] = useState(""),
     [busy, lock] = useState(false),
     [checked, check] = useState("");
+  const [cover, design] = useState<Cover>({
+    theme: "Aurora",
+    author: "",
+    client: "",
+    version: "",
+    logo: "",
+    status: "",
+  });
+  const [useCover, enable] = useState(false);
+  const [preview, view] = useState("");
+  const options = useCover
+    ? { ...cover, status: statusOf(draft, links) }
+    : undefined;
+  const signature = JSON.stringify([text, options]);
+  useEffect(() => view(""), [signature]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview],
+  );
+  async function logo(file: File) {
+    if (!["image/png", "image/jpeg"].includes(file.type) || file.size > 2000000)
+      throw Error("Choose a PNG or JPEG up to 2 MB.");
+    const image = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    canvas.width = 448;
+    canvas.height = 224;
+    const scale = Math.min(448 / image.width, 224 / image.height);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw Error("Unable to read this image.");
+    ctx.drawImage(image, 0, 0, image.width * scale, image.height * scale);
+    image.close();
+    design({ ...cover, logo: canvas.toDataURL() });
+    enable(true);
+  }
   const open = b.to_be_confirmed.length;
   const prompts =
     groups.find((g) => g.title === "Questions for the client")?.lines || [];
@@ -328,7 +381,17 @@ export function Handoff({
       revoke || !res
         ? links.filter((x) => x !== link)
         : links.map((x) => (x === link ? { ...x, ...res } : x));
-    if (!workspace.save(false, list))
+    if (
+      !workspace.save(
+        Boolean(
+          revoke ||
+          !res ||
+          link.decision !== res.decision ||
+          link.answered !== res.answered,
+        ),
+        list,
+      )
+    )
       throw Error("Could not save status locally. Check storage and refresh.");
     say(
       !res
@@ -351,11 +414,117 @@ export function Handoff({
           ? "Send questions before quoting."
           : "Check the details before sharing."}
       </p>
+      <details className="paper4">
+        <summary>Design proposal &amp; preview A4</summary>
+        <p>
+          Optional cover for this export only. These details stay out of review
+          links and saved projects.
+        </p>
+        <label>
+          <input
+            type="checkbox"
+            checked={useCover}
+            onChange={(e) => enable(e.target.checked)}
+          />{" "}
+          Include cover
+        </label>
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(palettes) as (keyof typeof palettes)[]).map((theme) => (
+            <button
+              key={theme}
+              className="action"
+              style={{ borderLeft: "6px solid #" + palettes[theme] }}
+              aria-pressed={cover.theme === theme}
+              onClick={() => {
+                design({ ...cover, theme });
+                enable(true);
+              }}
+            >
+              {theme}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(["author", "client", "version"] as const).map((k, i) => (
+            <label key={k}>
+              {["Prepared by", "Client name", "Version label"][i]}
+              <input
+                maxLength={70}
+                value={cover[k]}
+                onChange={(e) => {
+                  enable(true);
+                  design({ ...cover, [k]: e.target.value });
+                }}
+              />
+            </label>
+          ))}
+          <label>
+            Logo · PNG or JPEG
+            <input
+              type="file"
+              accept="image/png,image/jpeg"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void run(() => logo(file));
+              }}
+            />
+          </label>
+        </div>
+        {cover.logo && (
+          <button
+            className="action"
+            onClick={() => design({ ...cover, logo: "" })}
+          >
+            Remove logo
+          </button>
+        )}
+        {useCover && (
+          <article
+            className="mock4"
+            style={{ borderColor: "#" + palettes[cover.theme] }}
+          >
+            {cover.logo && (
+              <img alt="Logo preview" src={cover.logo} width="108" />
+            )}
+            <small>PROJECT PROPOSAL · {cover.theme}</small>
+            <h3>{b.project_title}</h3>
+            <p>
+              {cover.author} · {cover.client} · {cover.version}
+            </p>
+            <p>{options?.status}</p>
+          </article>
+        )}
+        <button
+          className="action"
+          onClick={() =>
+            run(() =>
+              pdf(b.project_title, groups, options, (blob) =>
+                view(URL.createObjectURL(blob)),
+              ),
+            )
+          }
+        >
+          Preview PDF
+        </button>
+        {preview && (
+          <>
+            <a className="action" download="BriefReady.pdf" href={preview}>
+              Save preview PDF
+            </a>
+            <iframe
+              title="A4 proposal"
+              src={preview}
+              width="100%"
+              height="580"
+            />
+          </>
+        )}
+      </details>
       <div className="flex flex-wrap gap-2">
         <button
           disabled={busy}
           className="action primary"
-          onClick={() => run(() => pdf(b.project_title, groups))}
+          onClick={() => run(() => pdf(b.project_title, groups, options))}
         >
           <FileDown size={16} />
           Download PDF
@@ -363,7 +532,7 @@ export function Handoff({
         <button
           disabled={busy}
           className="action"
-          onClick={() => run(() => word(b.project_title, groups))}
+          onClick={() => run(() => word(b.project_title, groups, options))}
         >
           Download DOCX
         </button>

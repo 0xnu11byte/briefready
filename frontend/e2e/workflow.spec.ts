@@ -11,6 +11,7 @@ test.describe("BriefReady workflow", () => {
     await page.goto("/");
 
     // Step 1: masking sample -> email, phone and URL are masked locally
+    await page.getByText("Try a sample",{exact:true}).click();
     await page
       .getByRole("button", { name: "Sample with email/phone/URL" })
       .click();
@@ -99,6 +100,7 @@ test.describe("BriefReady workflow", () => {
     page,
   }) => {
     await page.goto("/");
+    await page.getByText("Try a sample",{exact:true}).click();
     await page.getByRole("button", { name: "Cafe sample" }).click();
     await page.getByRole("button", { name: "Analyse Request" }).click();
     await expect(page.getByText("Clarification needed")).toBeVisible();
@@ -140,6 +142,7 @@ test.describe("BriefReady workflow", () => {
       );
     await page.getByRole("button", { name: "Check privacy" }).click();
     await page.getByRole("button", { name: "Analyse Request" }).click();
+    if(test.info().project.name==="mobile")await page.getByRole("button",{name:"Conversation",exact:true}).click();
     const panel = page.getByRole("region", { name: "Not assessed" });
     await expect(panel).toContainText("online ordering and delivery tracking");
   });
@@ -162,6 +165,7 @@ test("agent uses topic metadata and keeps unrelated edits after a reply", async 
   page,
 }) => {
   await page.goto("/");
+  await page.getByText("Try a sample",{exact:true}).click();
   await page.getByRole("button", { name: "Cafe sample" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   await page.getByRole("button", { name: "Open Editable Brief" }).click();
@@ -205,6 +209,7 @@ test("changing the source asks before clearing the previous project", async ({
   page,
 }) => {
   await page.goto("/");
+  await page.getByText("Try a sample",{exact:true}).click();
   await page.getByRole("button", { name: "Cafe sample" }).click();
   await page.getByRole("button", { name: "Analyse Request" }).click();
   await expect(page.getByText("Clarification needed")).toBeVisible();

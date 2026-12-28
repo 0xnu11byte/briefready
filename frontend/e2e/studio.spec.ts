@@ -150,6 +150,7 @@ test("examples respect typed drafts and cover software projects", async ({
   await expect(input).toHaveValue("Keep my own request");
   await expect(preview).toHaveValue("My edited preview");
   page.once("dialog", (dialog) => dialog.accept());
+  await page.getByText("Try a sample",{exact:true}).click();
   await button("Software sample").click();
   await expect(page.getByLabel("Project type")).toHaveValue("small_software");
   await expect(preview).toHaveValue(/stock tracking/);

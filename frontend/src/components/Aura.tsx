@@ -504,6 +504,18 @@ export function Aura(p: Props & { selected?: string | null }) {
               <X size={20} />
             </button>
           </div>
+          {pending?.some((x) => x.extra) && (
+            <p className="nudge4">
+              Extra work detected. Check the estimate before you accept a
+              change.
+            </p>
+          )}
+          {!pending && selected?.is_critical_blocker && (
+            <p className="nudge4">
+              {selected.title} may affect your quote. Use Explain to see the
+              evidence.
+            </p>
+          )}
           <div className="aura-body" key={wait ? "wait" : result.text}>
             <div aria-live="polite">
               {wait ? (
