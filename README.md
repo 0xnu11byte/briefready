@@ -1,13 +1,37 @@
 <a href="https://briefready-mocha-tau.vercel.app/"><img src="docs/cafe/intro.svg" width="100%" alt="BriefReady. From client chat to project brief."></a>
 
 <p align="center">
-  <a href="https://briefready-mocha-tau.vercel.app/"><strong>Try BriefReady</strong></a>　·　<a href="https://briefready-mocha-tau.vercel.app/#cafe-film"><strong>Watch the 90-second film</strong></a>　·　<a href="#try-the-same-chat">Try this story</a>
+  <a href="https://briefready-mocha-tau.vercel.app/">
+    <img src="https://img.shields.io/badge/Try_BriefReady-16A34A?style=for-the-badge&logo=vercel&logoColor=white" alt="Try BriefReady" />
+  </a>
+  &nbsp;
+  <a href="https://briefready-mocha-tau.vercel.app/#cafe-film">
+    <img src="https://img.shields.io/badge/Watch_the_90--second_film-DC2626?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch the 90-second film" />
+  </a>
+  &nbsp;
+  <a href="#try-the-same-chat">
+    <img src="https://img.shields.io/badge/Try_this_story-6366F1?style=for-the-badge&logo=github&logoColor=white" alt="Try this story" />
+  </a>
 </p>
 
 **BriefReady helps freelancers and small teams agree on what to build before they quote a price.** Paste a client message in English, Hindi or Hinglish. Get an editable English brief, a checklist and questions you can send back. When the client replies, you decide what changes.
 
 <p align="center">
-  <a href="#architecture">Architecture</a>　·　<a href="#tests">Tests</a>　·　<a href="#run-it-locally">Local setup</a>　·　<a href="docs/table/quiet.md">Read without animation</a>
+  <a href="#architecture">
+    <img src="https://img.shields.io/badge/Architecture-334155?style=for-the-badge&logo=diagramsdotnet&logoColor=white" alt="Architecture" />
+  </a>
+  &nbsp;
+  <a href="#tests">
+    <img src="https://img.shields.io/badge/Tests-334155?style=for-the-badge&logo=vitest&logoColor=white" alt="Tests" />
+  </a>
+  &nbsp;
+  <a href="#run-it-locally">
+    <img src="https://img.shields.io/badge/Local_Setup-334155?style=for-the-badge&logo=gnubash&logoColor=white" alt="Local setup" />
+  </a>
+  &nbsp;
+  <a href="docs/table/quiet.md">
+    <img src="https://img.shields.io/badge/Read_without_animation-334155?style=for-the-badge&logo=readme&logoColor=white" alt="Read without animation" />
+  </a>
 </p>
 
 ## BriefReady 3.0 · Would you charge extra for Stripe?
@@ -123,7 +147,27 @@ Accept the form and three pages. Keep the original payment exclusion. Open **You
 
 Select any screenshot to read it at full size.
 
-[Client message](docs/cafe/phone-message.png) · [Booking question](docs/cafe/phone-booking.png) · [Aura](docs/cafe/phone-aura.png) · [Brief](docs/cafe/phone-brief.png) · [Payment review](docs/cafe/phone-stripe.png)
+<p align="center">
+  <a href="docs/cafe/phone-message.png">
+    <img src="https://img.shields.io/badge/Client_Message-25D366?style=flat-square&logo=whatsapp&logoColor=white" alt="Client message" />
+  </a>
+  &nbsp;
+  <a href="docs/cafe/phone-booking.png">
+    <img src="https://img.shields.io/badge/Booking_Question-2563EB?style=flat-square&logo=googlecalendar&logoColor=white" alt="Booking question" />
+  </a>
+  &nbsp;
+  <a href="docs/cafe/phone-aura.png">
+    <img src="https://img.shields.io/badge/Aura-9333EA?style=flat-square&logo=googlegemini&logoColor=white" alt="Aura" />
+  </a>
+  &nbsp;
+  <a href="docs/cafe/phone-brief.png">
+    <img src="https://img.shields.io/badge/Brief-0D9488?style=flat-square&logo=googledocs&logoColor=white" alt="Brief" />
+  </a>
+  &nbsp;
+  <a href="docs/cafe/phone-stripe.png">
+    <img src="https://img.shields.io/badge/Payment_Review-635BFF?style=flat-square&logo=stripe&logoColor=white" alt="Payment review" />
+  </a>
+</p>
 
 The screenshots show a local build with fictional data. The mobile captures use Chromium’s phone viewport. [Film file](frontend/public/cafe-story.mp4) · [English captions](frontend/public/cafe-story.vtt)
 
