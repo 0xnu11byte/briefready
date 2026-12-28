@@ -1,9 +1,11 @@
 "use client";
 import { useState, useEffect } from "react";
+import { listed } from "@/lib/studio";
 import { postJson } from "@/lib/api";
 
 type Review = {
   document: string;
+  answered?: number;
   expires: number;
   decision: string | null;
   note: string | null;
@@ -13,8 +15,22 @@ export default function ClientReview() {
     [error, setError] = useState(""),
     [note, setNote] = useState(""),
     [busy, setBusy] = useState(false);
+  const [feedback, change] = useState<
+    Record<number, { action: string; comment: string }>
+  >({});
+  const items = Object.entries(feedback)
+    .filter(([, x]) => x.action)
+    .map(([i, x]) => ({ index: +i, ...x }));
+  const unresolved = items.some((x) =>
+    ["Question", "Change"].includes(x.action),
+  );
+  const incomplete = items.some(
+    (x) => x.action !== "Approve" && !x.comment.trim(),
+  );
+  const [token, setToken] = useState("");
   useEffect(() => {
     const token = location.hash.slice(1);
+    setToken(token);
     if (!token) {
       setError("Open the complete link from your project manager.");
       return;
@@ -32,12 +48,21 @@ export default function ClientReview() {
     setBusy(true);
     setError("");
     try {
-      await postJson("/api/reviews/answer", {
-        token: location.hash.slice(1),
+      const result = await postJson<{ note: string; answered: number }>(
+        "/api/reviews/answer",
+        {
+          token,
+          items,
+          decision,
+          note,
+        },
+      );
+      setData({
+        ...data,
         decision,
-        note,
+        note: result.note ?? note,
+        answered: result.answered,
       });
-      setData({ ...data, decision, note });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -65,10 +90,69 @@ export default function ClientReview() {
           {data.decision ? (
             <div role="status">
               <b>Response recorded · {data.decision}</b>
-              <p>{data.note}</p>
+              <p className="whitespace-pre-wrap break-words">{data.note}</p>
+              {data.answered && new Date(data.answered * 1000).toLocaleString()}
             </div>
           ) : (
             <>
+              {listed(data.document).length > 0 && (
+                <details className="mb-5">
+                  <summary className="cursor-pointer font-bold">
+                    Review individual items
+                  </summary>
+                  <p>
+                    Optional. Flag a question or change before sending one
+                    response for this copy.
+                  </p>
+                  {listed(data.document).map((label, i) => {
+                    const item = feedback[i] || { action: "", comment: "" };
+                    return (
+                      <fieldset key={i} className="my-4 border-t py-3">
+                        <legend className="break-words">{label}</legend>
+                        <select
+                          className="w-full rounded-xl border p-3"
+                          aria-label={"Response for " + label}
+                          value={item.action}
+                          onChange={(e) =>
+                            change({
+                              ...feedback,
+                              [i]: { action: e.target.value, comment: "" },
+                            })
+                          }
+                        >
+                          <option value="">No individual response</option>
+                          {["Approve", "Change", "Question", "Comment"].map(
+                            (x) => (
+                              <option key={x}>{x}</option>
+                            ),
+                          )}
+                        </select>
+                        {item.action && (
+                          <textarea
+                            aria-label={"Comment for " + label}
+                            className="mt-2 w-full rounded-xl border p-3"
+                            placeholder={
+                              item.action === "Approve"
+                                ? "Optional note"
+                                : "Describe your request"
+                            }
+                            maxLength={350}
+                            value={item.comment}
+                            onChange={(e) =>
+                              change({
+                                ...feedback,
+                                [i]: { ...item, comment: e.target.value },
+                              })
+                            }
+                          />
+                        )}
+                      </fieldset>
+                    );
+                  })}
+                </details>
+              )}
+              {incomplete && <p role="status">Describe each flagged item.</p>}
+              {unresolved && <p>Use Request changes to send open questions.</p>}
               <label>
                 Questions or requested changes
                 <textarea
@@ -85,14 +169,18 @@ export default function ClientReview() {
               <div className="flex flex-wrap gap-2">
                 <button
                   className="action primary"
-                  disabled={busy}
+                  disabled={busy || unresolved || incomplete}
                   onClick={() => respond("Approved")}
                 >
                   Approve listed work
                 </button>
                 <button
                   className="action"
-                  disabled={busy || !note.trim()}
+                  disabled={
+                    busy ||
+                    incomplete ||
+                    (!note.trim() && !items.some((i) => i.action !== "Approve"))
+                  }
                   onClick={() => respond("Changes requested")}
                 >
                   Request changes

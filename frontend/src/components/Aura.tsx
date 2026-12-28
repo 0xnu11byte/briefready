@@ -82,7 +82,7 @@ function changesText(rows: (Proposal | LogEntry)[]) {
     )
     .join("\n\n");
 }
-export function Aura(p: Props) {
+export function Aura(p: Props & { selected?: string | null }) {
   const modal = useRef<HTMLDialogElement>(null);
   const seq = useRef(0);
   const [input, setInput] = useState(""),
@@ -91,6 +91,31 @@ export function Aura(p: Props) {
     [origin, setOrigin] = useState(""),
     [status, notify] = useState("");
   const { stage, draft: d, pending, ai } = p;
+  const selected = d?.decisions.find((x) => x.id === p.selected);
+  function explainSelected() {
+    if (!selected || !d) return;
+    const q = d.questions.find((q) => q.decision_id === selected.id);
+    setOrigin("Local evidence");
+    setAnswer({
+      text:
+        selected.title +
+        " · " +
+        selected.status +
+        ". " +
+        (selected.status === "Missing"
+          ? "The message does not settle this."
+          : (selected.evidence_source === "user"
+              ? "Your note"
+              : "Original words") +
+            " “" +
+            selected.evidence_quote +
+            "”. " +
+            selected.summary) +
+        (q
+          ? " " + q.reason + " " + q.question
+          : " Check the source before sharing."),
+    });
+  }
   function next(): Result {
     switch (stage) {
       case "message":
@@ -253,6 +278,11 @@ export function Aura(p: Props) {
   }
   async function ask(action?: Intent) {
     if (wait || (!action && !input.trim())) return;
+    if (!action && selected && /why|explain|kyu/i.test(input)) {
+      explainSelected();
+      setInput("");
+      return;
+    }
     const turn = ++seq.current;
     loading(true);
     notify("");
@@ -523,6 +553,11 @@ export function Aura(p: Props) {
             {status && <p role="status">{status}</p>}
             <small>{origin}</small>
             <div className="aura-options">
+              {selected && (
+                <button disabled={wait} onClick={explainSelected}>
+                  Explain {selected.title}
+                </button>
+              )}
               {choices.map((k) => (
                 <button disabled={wait} key={k} onClick={() => ask(k)}>
                   {tools[k]}

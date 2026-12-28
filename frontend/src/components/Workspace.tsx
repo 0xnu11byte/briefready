@@ -194,6 +194,28 @@ export function useProjects(draft: Draft | null, restore: (d: Draft) => void) {
               {p.versions.map((v, i) => (
                 <div key={i} className="mt-3 border-t pt-3">
                   <b>{stamp(v.at)}</b>
+                  <details>
+                    <summary>Compare with latest</summary>
+                    {[
+                      ["Earlier", v.draft, p.latest.draft],
+                      ["Latest", p.latest.draft, v.draft],
+                    ].map(([label, first, second]) => {
+                      const lines = (d: Draft) =>
+                        documentText(
+                          d.brief.project_title,
+                          sections(d.brief, d.questions, d.log, d.terms),
+                        ).split("\n");
+                      const other = new Set(lines(second as Draft));
+                      return (
+                        <p className="break-words" key={String(label)}>
+                          {String(label)} ·{" "}
+                          {lines(first as Draft)
+                            .filter((l) => l && !other.has(l))
+                            .join(" / ") || "No unique lines"}
+                        </p>
+                      );
+                    })}
+                  </details>
                   <p className="my-2 break-words text-sm">
                     {v.draft.brief.confirmed_deliverables
                       .map((r) => r.label)
@@ -437,7 +459,11 @@ export function Handoff({
                 Expires {stamp(link.expires * 1000)}{" "}
                 {link.answered && " · Responded " + stamp(link.answered * 1000)}
               </p>
-              {link.note && <p className="my-2">{link.note}</p>}
+              {link.note && (
+                <p className="my-2 whitespace-pre-wrap break-words">
+                  {link.note}
+                </p>
+              )}
               <input
                 aria-label="Private review link"
                 readOnly

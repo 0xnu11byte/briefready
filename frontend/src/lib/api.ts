@@ -52,7 +52,10 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = REQUEST_
   let res: Response;
   try {
     res = await fetch(`${API_BASE_URL}${path}`, { ...init, signal: controller.signal });
+    if (!res.ok) throw new ApiError(await parseErrorDetail(res), res.status);
+    return (await res.json()) as T;
   } catch (err) {
+    if(err instanceof ApiError) throw err;
     if (err instanceof DOMException && err.name === "AbortError") {
       throw new ApiError(
         "The BriefReady API did not respond in time. If it is on a free host it may be waking up; please try again."
@@ -64,10 +67,7 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = REQUEST_
   } finally {
     clearTimeout(timer);
   }
-  if (!res.ok) {
-    throw new ApiError(await parseErrorDetail(res), res.status);
-  }
-  return (await res.json()) as T;
+
 }
 
 export function postJson<T>(path: string, body: unknown): Promise<T> {
@@ -79,7 +79,7 @@ export function postJson<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function fetchHealth(): Promise<HealthResponse> {
-  return request<HealthResponse>("/health", { method: "GET", cache: "no-store" });
+  return request<HealthResponse>("/health", { method: "GET", cache: "no-store" },10000);
 }
 
 export function analyseMessage(params: {

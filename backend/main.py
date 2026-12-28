@@ -45,7 +45,7 @@ load_dotenv()
 
 logger = logging.getLogger("briefready")
 
-APP_VERSION = "2.0.0"
+APP_VERSION = "3.0.0"
 # Literal code: the constant name differs between Starlette versions.
 HTTP_413 = 413
 

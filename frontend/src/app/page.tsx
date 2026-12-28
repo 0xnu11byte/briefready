@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Demo, Live, Pulse, example } from "@/components/Studio";
 import { ChangeReview, ChangeLog } from "@/components/ChangeReview";
 import {
   review,
@@ -119,6 +120,16 @@ export default function BriefReadyPage() {
   const busy = delivering || saving || isAnalysing || isReconciling;
 
   const [terms, setTerms] = useState({ cost: "", time: "" });
+  const [focus, setFocus] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) {
+      setSlow(false);
+      return;
+    }
+    const timer = setTimeout(() => setSlow(true), 5000);
+    return () => clearTimeout(timer);
+  }, [busy]);
   const [tour, setTour] = useState(false);
   const draft: Draft | null =
     brief && readiness && baseline.current
@@ -236,9 +247,19 @@ export default function BriefReadyPage() {
     };
   }, []);
 
-  function loadExample(text: string, type: ProjectType = "website", guided = false) {
-    if (!brief && (rawText.trim() || (maskPreviewOpen && maskedText.trim())) &&
-        !window.confirm("Replace your current message and privacy preview with this example?")) return;
+  function loadExample(
+    text: string,
+    type: ProjectType = "website",
+    guided = false,
+  ) {
+    if (
+      !brief &&
+      (rawText.trim() || (maskPreviewOpen && maskedText.trim())) &&
+      !window.confirm(
+        "Replace your current message and privacy preview with this example?",
+      )
+    )
+      return;
     if (!invalidate()) return;
     setTour(guided);
     setProjectType(type);
@@ -249,7 +270,10 @@ export default function BriefReadyPage() {
     setMaskPreviewOpen(true);
     setAnalyseError(null);
     setCurrentStep(1);
-    showToast("Example loaded. Check the privacy preview before analysis.", "info");
+    showToast(
+      "Example loaded. Check the privacy preview before analysis.",
+      "info",
+    );
   }
 
   function startGuide() {
@@ -257,7 +281,11 @@ export default function BriefReadyPage() {
   }
 
   function loadReplyExample(value: string) {
-    if (rawReply.trim() && !window.confirm("Replace the reply you typed with a sample?")) return;
+    if (
+      rawReply.trim() &&
+      !window.confirm("Replace the reply you typed with a sample?")
+    )
+      return;
     setRawReply(value);
     setReconcileError(null);
     setReconcileNotice(null);
@@ -297,6 +325,7 @@ export default function BriefReadyPage() {
         mode: activeMode,
         project_type: projectType,
       });
+      setTerms({ cost: "", time: "" });
       baseline.current = response;
       initial.current = response.decisions;
       setPending(null);
@@ -499,12 +528,13 @@ export default function BriefReadyPage() {
     <div
       className={
         "studio " +
+        (focus ? "focus3 " : "") +
         (currentStep === 1 ? "welcome" : "working") +
         (paused ? " paused" : "")
       }
     >
       <Splash />
-      <Sky paused={paused} />
+      <Sky paused={paused || focus} />
       <div inert={busy} className="contents">
         {workspace.dashboard}
         <Aura
@@ -522,6 +552,7 @@ export default function BriefReadyPage() {
                     ? "brief"
                     : "reply"
           }
+          selected={selectedDecisionId}
           draft={draft}
           pending={pending?.items}
           hasInput={!!rawText.trim() && rawText.length <= 10000}
@@ -590,10 +621,13 @@ export default function BriefReadyPage() {
                 From chat to <em>clarity.</em>
               </h2>
               <p>
-                Turn a client message into a project brief, checklist and
+                Know what changed before you quote. Get a brief, checklist and
                 questions.
               </p>
-              <StoryFilm trySample={rawText.trim() || brief ? undefined : startGuide} />
+              <Demo paused={paused} take={() => loadExample(example)} />
+              <StoryFilm
+                trySample={rawText.trim() || brief ? undefined : startGuide}
+              />
             </div>
           ) : (
             <Journey
@@ -607,6 +641,9 @@ export default function BriefReadyPage() {
                 ).length
               }
             />
+          )}
+          {draft && (currentStep === 2 || currentStep === 3) && (
+            <Pulse d={draft} report={currentStep === 3} update={setTerms} />
           )}
           {currentStep === 3 && draft && (
             <Handoff
@@ -632,6 +669,20 @@ export default function BriefReadyPage() {
           {currentStep >= 3 && !pending && <ChangeLog entries={log} />}
           {currentStep === 1 && (
             <MaskStep
+              clues={
+                !maskPreviewOpen &&
+                !brief && (
+                  <Live
+                    text={rawText}
+                    restore={setRawText}
+                    online={backendReachable}
+                    ready={(h) => {
+                      setBackendReachable(true);
+                      setAiConfigured(h.ai_configured);
+                    }}
+                  />
+                )
+              }
               rawText={rawText}
               onRawTextChange={(val) => {
                 if (!invalidate()) return;
@@ -675,16 +726,21 @@ export default function BriefReadyPage() {
             <div className="examples">
               <span>Try a sample</span>
               <div>
-                <button aria-label="Cafe sample" onClick={() => loadExample(SAMPLE_CLIENT_MESSAGE)}>
+                <button
+                  aria-label="Cafe sample"
+                  onClick={() => loadExample(SAMPLE_CLIENT_MESSAGE)}
+                >
                   <Coffee size={15} />
                   Café website
                 </button>
                 <button
                   aria-label="Software sample"
-                  onClick={() => loadExample(
-                    "We need a stock tracking app for our shop. Staff need a login. Managers need a dashboard and CSV export. No email alerts. We want it ready soon.",
-                    "small_software",
-                  )}
+                  onClick={() =>
+                    loadExample(
+                      "We need a stock tracking app for our shop. Staff need a login. Managers need a dashboard and CSV export. No email alerts. We want it ready soon.",
+                      "small_software",
+                    )
+                  }
                 >
                   <LayoutDashboard size={15} />
                   Software
@@ -793,8 +849,15 @@ export default function BriefReadyPage() {
         </main>
 
         <footer className="studio-footer">
-          BriefReady 2.0 · Save on this device by choice · Shared reviews expire
-          in 7 days · Check before sending
+          <button
+            className="underline"
+            aria-pressed={focus}
+            onClick={() => setFocus(!focus)}
+          >
+            {focus ? "Restore scenery" : "Focus mode"}
+          </button>{" "}
+          · BriefReady 3.0 · Save on this device by choice · Shared reviews
+          expire in 7 days · Check before sending
         </footer>
       </div>
       {busy && (
@@ -802,6 +865,9 @@ export default function BriefReadyPage() {
           role="status"
           className="processing fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-xl bg-forest-800 px-5 py-3 text-sm text-white"
         >
+          {slow
+            ? "Still waiting for the service. Your input is safe in this tab. "
+            : null}
           {delivering
             ? "Preparing your copy…"
             : saving

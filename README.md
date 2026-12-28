@@ -10,6 +10,23 @@
   <a href="#architecture">Architecture</a>　·　<a href="#tests">Tests</a>　·　<a href="#run-it-locally">Local setup</a>　·　<a href="docs/table/quiet.md">Read without animation</a>
 </p>
 
+## BriefReady 3.0 · Would you charge extra for Stripe?
+
+Choose **Explore in 60 seconds** to meet Meera. Watch her change a five-page request to three pages and ask for online payments. Try both decisions and see what makes it into the brief.
+
+<p align="center">
+  <a href="docs/studio3/home-desktop.png"><img width="74%" src="docs/studio3/home-desktop.png" alt="BriefReady 3.0 on desktop with the demo, film and message editor"></a>
+  <a href="docs/studio3/home-mobile.png"><img width="21%" src="docs/studio3/home-mobile.png" alt="Mobile editor with optional draft recovery and privacy check"></a>
+</p>
+
+| When you need to… | Try this |
+| --- | --- |
+| Understand a rough message | Check local clues, scope health and Aura’s explanation of a selected decision. |
+| Agree on extra work | Follow the reply history, compare saved versions and draft a price using your hours and rate. |
+| Get a clear answer | Download the internal report and collect item-by-item feedback on a separate review copy. |
+
+[Walk through all ten updates, privacy choices and rollout steps](STUDIO3.md)
+
 ## How much would you charge for “Book a table”?
 
 Meera runs a café. Kabir builds websites. Before he can give her a price, he needs to know what should happen when a guest taps that button.
@@ -241,16 +258,16 @@ Open [BriefReady](http://localhost:3000) and choose **Guided example**. If analy
 
 ## Tests
 
-**170 automated checks passed** in the local Round 3 release run. [See the tested scenarios and roadmap](ROUND3.md#release-checks).
+**BriefReady 3.0 local checks** · Results below are separate from the earlier Round 3 run. [See the tested scenarios and roadmap](ROUND3.md#release-checks).
 
 Local release checks used synthetic requests and a mock provider for AI tests. See [verification steps](STUDIO.md#verification) for browser setup.
 
 | Check | Command in the relevant folder | Result |
 | --- | --- | --- |
-| Backend | `python -m pytest -q` in the backend environment | 107 passed |
-| Frontend | `npm test` | 30 passed |
+| Backend | `python -m pytest -q` in the backend environment | 108 passed |
+| Frontend | `npm test` | 34 passed |
 | TypeScript and production build | `npm run typecheck` then `npm run build` | Passed |
-| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 33 passed, one desktop keyboard check skipped on mobile |
+| Desktop and mobile Chromium | `npm run test:e2e` with both services running | 39 passed, one desktop keyboard check skipped on mobile |
 
 <details>
 <summary><strong>How we measured extraction and reply accuracy</strong></summary>
@@ -336,7 +353,7 @@ Full schemas: `/docs` on a running backend.
 
 ## Deploy (Render + Vercel)
 
-**Review links need persistent storage.** Configure REVIEWS_DB on a persistent disk. The free blueprint can lose shared reviews after a restart. See [deployment details](STUDIO.md).
+Deploy the 3.0 API before the frontend so item feedback is recorded. **Review links need persistent storage.** Configure REVIEWS_DB on a persistent disk. The free blueprint can lose shared reviews after a restart. See [deployment details](STUDIO.md).
 
 **Backend on Render.** In Render choose **New → Blueprint** and select this repository; [`render.yaml`](render.yaml) configures everything. Then set `ALLOWED_ORIGINS` to your Vercel URL, and optionally `LLM_API_KEY`. If you'd rather create the Web Service by hand, use root directory `backend`, build command `pip install -r requirements.txt` and start command `uvicorn main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`. The proxy flags let the rate limiter see real client IPs.
 
@@ -350,6 +367,7 @@ Render's free plan sleeps when idle, and the first request can take about 50 sec
 
 ## Security and privacy
 
+- Draft recovery is optional and keeps the unmasked message in browser storage until removed or overwritten. Use **Forget draft** to remove it.
 - Optional local saving and seven-day SQLite review copies. See [data handling and deployment](STUDIO.md) before sharing.
 - Analysis sends the approved preview to the API and, in Hybrid mode, the AI provider. If nothing is detected this can be identical to the input. Recompute and reconciliation also send decisions, including user notes, to the API. Masking covers emails, phone numbers and URLs only: names, prices, addresses and business details can remain, and the UI says so.
 - The API key stays on the server. Request bodies are size-limited before parsing, `/api/*` is rate-limited per IP, and CORS is restricted to configured origins.

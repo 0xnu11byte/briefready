@@ -150,3 +150,19 @@ def test_approved_version_cannot_be_changed_or_reused(tmp_path, monkeypatch):
     ]
     assert responses[0]["decision"] == "Approved"
     assert responses[1]["decision"] is None
+
+
+def test_item_review(tmp_path, monkeypatch):
+    monkeypatch.setenv("REVIEWS_DB", str(tmp_path / "feedback.sqlite3"))
+    prefix = "/api/reviews/"
+    link = c.post(prefix+"create", json={"document": "Site\n\nIncluded work\n• Home\n• Contact"}).json()
+    item = dict(index=1, action="Question", comment="Can we add a map?")
+    payload = dict(token=link["client"], items=[item], decision="Approved")
+    assert c.post(prefix+"answer", json=payload).status_code == 422
+    payload["decision"] = "Changes requested"
+    for bad in [[item, item], [dict(item,index=2)], [dict(item,comment=" ")]]:
+        assert c.post(prefix+"answer", json=dict(payload,items=bad)).status_code == 422
+    assert c.post(prefix+"answer", json=payload).is_success
+    saved = c.post(prefix+"read", json=dict(token=link["owner"])).json()
+    assert saved["answered"] and "Question · Contact · Can we add a map?" in saved["note"]
+    assert c.post(prefix+"answer", json=payload).status_code == 409

@@ -14,6 +14,11 @@ test("save and restore a version, export documents and collect a private respons
   await btn("Analyse Request").click();
   await btn("Open Editable Brief").click();
   const title = page.getByLabel("Project brief title");
+  const report = page.waitForEvent("download");
+  await btn("Download internal report").click();
+  expect(await readFile(await (await report).path(), "utf8")).toContain(
+    "decisions settled",
+  );
   await title.fill("Café · मेन्यू");
   await btn("Save project").click();
   await title.fill("Revised café");
@@ -54,7 +59,16 @@ test("save and restore a version, export documents and collect a private respons
   const client = await browser.newPage({ reducedMotion: "reduce" });
   await client.goto(url);
   await expect(client.getByRole("article")).toContainText("₹5,000");
-  await client.getByRole("textbox").fill("Please add a dashboard.");
+  await client.getByText(/Review individual items/).click();
+  await client.getByRole("combobox").first().selectOption("Question");
+  await expect(client.getByText("Approve listed work")).toBeDisabled();
+  await client
+    .getByLabel(/Comment for/)
+    .first()
+    .fill("What is included?");
+  await client
+    .getByLabel(/Questions or requested changes/)
+    .fill("Please add a dashboard.");
   client.once("dialog", (d) => d.accept());
   await client.getByRole("button", { name: "Request changes" }).click();
   await expect(
@@ -119,20 +133,23 @@ test("first visit shows input and separates extra pages from an added feature", 
   expect((await file).suggestedFilename()).toBe("BriefReady-Changes.pdf");
 });
 
-test("examples respect typed drafts and cover software projects", async ({ page }) => {
+test("examples respect typed drafts and cover software projects", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
   const input = page.locator("#raw-client-message");
   await input.fill("Keep my own request");
   await button("Check privacy").click();
   const preview = page.locator("#approved-masked-text");
   await preview.fill("My edited preview");
-  page.once("dialog", dialog => dialog.dismiss());
+  page.once("dialog", (dialog) => dialog.dismiss());
   await button("Guided example").click();
   await expect(input).toHaveValue("Keep my own request");
   await expect(preview).toHaveValue("My edited preview");
-  page.once("dialog", dialog => dialog.accept());
+  page.once("dialog", (dialog) => dialog.accept());
   await button("Software sample").click();
   await expect(page.getByLabel("Project type")).toHaveValue("small_software");
   await expect(preview).toHaveValue(/stock tracking/);
@@ -141,7 +158,7 @@ test("examples respect typed drafts and cover software projects", async ({ page 
   await button("Add client reply").click();
   const reply = page.locator("#client-reply-input");
   await reply.fill("Please keep my reply.");
-  page.once("dialog", dialog => dialog.dismiss());
+  page.once("dialog", (dialog) => dialog.dismiss());
   await button("Load Sample Reply").click();
   await expect(reply).toHaveValue("Please keep my reply.");
 });
